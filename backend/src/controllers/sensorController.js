@@ -3,6 +3,7 @@ import { sensorStore } from '../models/sensorStore.js';
 import { validateAndNormalizeTelemetry } from '../services/sensorValidator.js';
 import { broadcastTelemetry } from '../websocket/wsServer.js';
 import { devicePoller } from '../services/devicePoller.js';
+import { fleetService } from '../services/fleetService.js';
 
 export function getTwinHealth(_req, res) {
   res.json({
@@ -70,7 +71,29 @@ export function getLatestSensorData(_req, res) {
       error: 'No sensor readings available yet.',
     });
   }
-  return res.json({ data: latest });
+  return res.json({
+    data: latest,
+    lastPollerError: devicePoller.lastError,
+    config: runtimeDeviceConfig,
+  });
+}
+
+export async function pollEsp32Now(_req, res) {
+  try {
+    const record = await devicePoller.fetchEsp32Once();
+    devicePoller.lastError = null;
+    await sensorStore.saveReading(record);
+    broadcastTelemetry(record);
+    fleetService.applyLiveEsp32(record);
+    return res.json({ ok: true, data: record });
+  } catch (err) {
+    devicePoller.lastError = `ESP32 poll failed (${err.message})`;
+    return res.status(502).json({
+      ok: false,
+      error: devicePoller.lastError,
+      endpoint: `http://${runtimeDeviceConfig.deviceHost}:${runtimeDeviceConfig.devicePort}${runtimeDeviceConfig.devicePath}`,
+    });
+  }
 }
 
 export async function getSensorHistory(req, res, next) {
@@ -92,6 +115,7 @@ export async function ingestSensorData(req, res, next) {
     const record = { ...normalized, source: 'live' };
     await sensorStore.saveReading(record);
     broadcastTelemetry(record);
+    fleetService.applyLiveEsp32(record);
     res.status(201).json({ accepted: true, data: record });
   } catch (err) {
     next(err);

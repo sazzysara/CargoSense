@@ -36,7 +36,7 @@ export default function RoadIntelligence() {
           <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent" />
           <div className="relative z-10 w-full p-5 flex flex-wrap items-end justify-between gap-4 text-white">
             <div>
-              <div className="text-[10px] font-mono text-sky-300 tracking-wider">CORRIDOR TOPOGRAPHY · {vehicle.plateNumber}</div>
+              <div className="text-[10px] font-mono text-[#7ecce8] tracking-wider">CORRIDOR TOPOGRAPHY · {vehicle.plateNumber}</div>
               <h2 className="text-xl font-bold">
                 {road.roadType} — {road.surfaceCondition}
               </h2>
@@ -53,9 +53,9 @@ export default function RoadIntelligence() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Road Type', value: road.roadType, color: '#0284c7', icon: Navigation },
+            { label: 'Road Type', value: road.roadType, color: '#007BA7', icon: Navigation },
             { label: 'Speed Limit', value: `${road.speedLimit} km/h`, color: vehicle.speed > road.speedLimit ? '#ef4444' : '#22c55e', icon: Gauge },
-            { label: 'Surface', value: road.surfaceCondition, color: '#3b82f6', icon: Navigation },
+            { label: 'Surface', value: road.surfaceCondition, color: '#FF2D92', icon: Navigation },
             { label: 'Gradient', value: `${road.gradient >= 0 ? '+' : ''}${road.gradient.toFixed(1)}%`, color: gradColor, icon: TrendingUp },
           ].map((c) => (
             <div key={c.label} className="cs-card">
@@ -135,14 +135,14 @@ export default function RoadIntelligence() {
               <AreaChart data={chartData}>
                 <defs>
                   <linearGradient id="elGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0284c7" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#0284c7" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#007BA7" stopOpacity={0.45} />
+                    <stop offset="95%" stopColor="#007BA7" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="i" hide />
                 <YAxis tick={{ fontSize: 10, fill: 'var(--chart-tick)' }} unit="m" />
                 <Tooltip contentStyle={{ background: 'var(--card-solid)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 11, color: 'var(--foreground)' }} />
-                <Area type="monotone" dataKey="elevation" stroke="#0284c7" fill="url(#elGrad)" strokeWidth={2} dot={false} name="Elevation m" />
+                <Area type="monotone" dataKey="elevation" stroke="#007BA7" fill="url(#elGrad)" strokeWidth={2} dot={false} name="Elevation m" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -154,8 +154,8 @@ export default function RoadIntelligence() {
                 <XAxis dataKey="i" hide />
                 <YAxis tick={{ fontSize: 10, fill: 'var(--chart-tick)' }} />
                 <Tooltip contentStyle={{ background: 'var(--card-solid)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 11, color: 'var(--foreground)' }} />
-                <Line type="monotone" dataKey="curvature" stroke="#f59e0b" dot={false} strokeWidth={2} name="Curvature %" />
-                <Line type="monotone" dataKey="gradient" stroke="#ef4444" dot={false} strokeWidth={2} name="Gradient %" />
+                <Line type="monotone" dataKey="curvature" stroke="#007BA7" dot={false} strokeWidth={2} name="Curvature %" />
+                <Line type="monotone" dataKey="gradient" stroke="#FF2D92" dot={false} strokeWidth={2} name="Gradient %" />
               </LineChart>
             </ResponsiveContainer>
           </div>

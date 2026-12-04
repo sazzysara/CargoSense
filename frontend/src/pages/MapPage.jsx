@@ -62,7 +62,7 @@ function MapView({ vehicles, selectedId, onSelect }) {
           <div style="width:${isSelected ? 40 : 32}px;height:${isSelected ? 40 : 32}px;border-radius:50%;background:${riskColor}25;border:2px solid ${riskColor};display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.3s;box-shadow:0 0 ${isSelected ? 16 : 8}px ${riskColor}60">
             <svg width="16" height="16" fill="${riskColor}" viewBox="0 0 24 24"><path d="M1 3h15v13H1z" opacity=".3"/><path d="M15 8h4l3 3v5h-7V8zM3 18.5A2.5 2.5 0 0 0 5.5 21 2.5 2.5 0 0 0 8 18.5 2.5 2.5 0 0 0 5.5 16 2.5 2.5 0 0 0 3 18.5zM14 18.5a2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5 2.5 2.5 0 0 0-2.5 2.5z"/></svg>
           </div>
-          ${isSelected ? `<div style="position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);background:#0a0a12;border:1px solid ${riskColor}40;border-radius:4px;padding:1px 5px;font-family:monospace;font-size:9px;color:${riskColor};white-space:nowrap">${v.plateNumber}</div>` : ''}
+          ${isSelected ? `<div style="position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);background:#0A0A0A;border:1px solid ${riskColor}60;border-radius:4px;padding:1px 5px;font-family:monospace;font-size:9px;color:${riskColor};white-space:nowrap">${v.plateNumber}</div>` : ''}
         </div>`,
       });
 
@@ -75,7 +75,7 @@ function MapView({ vehicles, selectedId, onSelect }) {
         marker.bindPopup(
           `
           <div style="font-family:monospace;font-size:12px;min-width:160px">
-            <b style="color:#0284c7">${v.plateNumber}</b><br/>
+            <b style="color:#007BA7">${v.plateNumber}</b><br/>
             Driver: ${v.driver}<br/>
             Speed: ${v.speed} km/h<br/>
             Status: ${v.status}<br/>

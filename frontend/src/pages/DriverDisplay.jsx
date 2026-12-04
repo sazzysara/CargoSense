@@ -86,7 +86,7 @@ function DriverNavMap({ lat, lng, heading, route, routeIndex, riskLevel, plateNu
         routeLine.current.setLatLngs(route);
       } else {
         routeLine.current = L.polyline(route, {
-          color: '#0284c7',
+          color: '#007BA7',
           weight: 5,
           opacity: 0.88,
           dashArray: '10 6',
@@ -101,7 +101,7 @@ function DriverNavMap({ lat, lng, heading, route, routeIndex, riskLevel, plateNu
           className: '',
           iconSize: [24, 24],
           iconAnchor: [12, 12],
-          html: `<div style="width:24px;height:24px;border-radius:50%;background:#071a33;border:3px solid #7dd3fc;display:flex;align-items:center;justify-content:center;color:#e2f1fc;font-size:10px;font-family:monospace;font-weight:bold">A</div>`,
+          html: `<div style="width:24px;height:24px;border-radius:50%;background:#0A0A0A;border:3px solid #007BA7;display:flex;align-items:center;justify-content:center;color:#ffffff;font-size:10px;font-family:monospace;font-weight:bold">A</div>`,
         });
         originMarker.current = L.marker(origin, { icon: originIcon }).addTo(map).bindTooltip('Origin');
       } else {
@@ -113,7 +113,7 @@ function DriverNavMap({ lat, lng, heading, route, routeIndex, riskLevel, plateNu
           className: '',
           iconSize: [28, 28],
           iconAnchor: [14, 14],
-          html: `<div style="width:28px;height:28px;border-radius:50%;background:#0284c7;border:3px solid #ffffff;display:flex;align-items:center;justify-content:center;color:#ffffff;font-size:11px;font-family:monospace;font-weight:bold;box-shadow:0 0 14px rgba(2,132,199,0.8)">B</div>`,
+          html: `<div style="width:28px;height:28px;border-radius:50%;background:#FF2D92;border:3px solid #ffffff;display:flex;align-items:center;justify-content:center;color:#ffffff;font-size:11px;font-family:monospace;font-weight:bold;box-shadow:0 0 14px rgba(255,45,146,0.8)">B</div>`,
         });
         destMarker.current = L.marker(dest, { icon: destIcon }).addTo(map).bindTooltip('Destination');
       } else {
@@ -121,7 +121,7 @@ function DriverNavMap({ lat, lng, heading, route, routeIndex, riskLevel, plateNu
       }
 
       const nextWp = route[(routeIndex + 1) % route.length];
-      const wpColor = hasHazard ? '#f59e0b' : '#0284c7';
+      const wpColor = hasHazard ? '#FF2D92' : '#007BA7';
       const wpIcon = L.divIcon({
         className: '',
         iconSize: [28, 28],
@@ -142,10 +142,10 @@ function DriverNavMap({ lat, lng, heading, route, routeIndex, riskLevel, plateNu
       iconAnchor: [25, 25],
       html: `<div style="position:relative;width:50px;height:50px;display:flex;align-items:center;justify-content:center">
         <div style="position:absolute;inset:2px;border-radius:50%;background:${riskColor}22;border:2px solid ${riskColor};box-shadow:0 0 18px ${riskColor}88"></div>
-        <div style="transform:rotate(${Math.round(heading)}deg);width:32px;height:32px;border-radius:50%;background:#071a33;border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="#38bdf8"><path d="M12 2L19 21L12 17L5 21L12 2Z"/></svg>
+        <div style="transform:rotate(${Math.round(heading)}deg);width:32px;height:32px;border-radius:50%;background:#0A0A0A;border:2px solid #007BA7;display:flex;align-items:center;justify-content:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#FF2D92"><path d="M12 2L19 21L12 17L5 21L12 2Z"/></svg>
         </div>
-        <div style="position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);background:#071a33;border:1px solid #38bdf8;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:9px;font-weight:bold;color:#7dd3fc;white-space:nowrap">${plateNumber}</div>
+        <div style="position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);background:#0A0A0A;border:1px solid #007BA7;border-radius:4px;padding:1px 6px;font-family:monospace;font-size:9px;font-weight:bold;color:#ffffff;white-space:nowrap">${plateNumber}</div>
       </div>`,
     });
 
@@ -442,13 +442,13 @@ export default function DriverDisplay() {
                     `${risk.level} status. Speed ${vehicle.speed} kilometers per hour. Front left ${Math.round(loadInfo.fl)} kilograms, front right ${Math.round(loadInfo.fr)} kilograms, rear left ${Math.round(loadInfo.rl)} kilograms, rear right ${Math.round(loadInfo.rr)} kilograms. ${topWarning}`
                   )
                 }
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm hover:opacity-90 transition-opacity cursor-pointer"
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#007BA7] to-[#0094c6] text-white font-bold text-sm hover:opacity-90 transition-opacity cursor-pointer"
               >
                 <Volume2 size={18} /> Voice Status
               </button>
               <button
                 onClick={() => speak('SOS Emergency. Driver requesting immediate assistance. Please send help.')}
-                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-red-500/20 border-2 border-red-500/60 text-red-500 font-bold text-sm hover:bg-red-500/30 transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FF2D92]/20 border-2 border-[#FF2D92]/70 text-[#FF2D92] font-bold text-sm hover:bg-[#FF2D92]/30 transition-colors cursor-pointer"
               >
                 <Phone size={18} /> SOS
               </button>

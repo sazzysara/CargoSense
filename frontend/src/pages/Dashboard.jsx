@@ -111,7 +111,7 @@ export default function Dashboard() {
       badge: '24 FPS ACTIVE',
       icon: Camera,
       to: '/camera',
-      color: '#0284c7',
+      color: '#007BA7',
     },
     {
       title: 'Driver Hub Infotainment',
@@ -120,7 +120,7 @@ export default function Dashboard() {
       badge: 'CABIN LINKED',
       icon: Gauge,
       to: '/driver',
-      color: '#16a34a',
+      color: '#22c55e',
     },
     {
       title: 'Warehouse Loading Bay',
@@ -129,7 +129,7 @@ export default function Dashboard() {
       badge: 'DOCK #4 ACTIVE',
       icon: WarehouseIcon,
       to: '/warehouse',
-      color: '#0ea5e9',
+      color: '#FF2D92',
     },
   ];
 
@@ -163,18 +163,18 @@ export default function Dashboard() {
             style={{
               background:
                 mode === 'dark'
-                  ? 'linear-gradient(90deg, rgba(7,26,51,0.92) 0%, rgba(11,35,68,0.72) 55%, rgba(7,26,51,0.35) 100%)'
-                  : 'linear-gradient(90deg, rgba(7,45,86,0.88) 0%, rgba(14,116,180,0.58) 55%, rgba(7,45,86,0.22) 100%)',
+                  ? 'linear-gradient(90deg, rgba(10,10,10,0.94) 0%, rgba(0,123,167,0.40) 55%, rgba(10,10,10,0.45) 100%)'
+                  : 'linear-gradient(90deg, rgba(10,10,10,0.88) 0%, rgba(0,123,167,0.58) 55%, rgba(10,10,10,0.25) 100%)',
             }}
           />
           <div className="relative z-10 w-full p-6 flex flex-col md:flex-row md:items-end justify-between gap-5 text-white">
             <div className="max-w-xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-400/25 border border-sky-200/40 text-[11px] font-mono text-sky-100 mb-3 backdrop-blur-md">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#007BA7]/30 border border-[#FF2D92]/45 text-[11px] font-mono text-white mb-3 backdrop-blur-md">
+                <span className="w-2 h-2 rounded-full bg-[#FF2D92] animate-pulse" />
                 LIVE CORRIDOR TELEMETRY · {online} OF {vsArr.length} LORRIES ON ROAD
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Real-Time Lorry Fleet Command</h2>
-              <p className="text-xs sm:text-sm text-sky-100/90 mt-1.5">
+              <p className="text-xs sm:text-sm text-slate-200/90 mt-1.5">
                 {flagship
                   ? `Active focus: ${flagship.vehicle.plateNumber} (${flagship.vehicle.model}) cruising at ${flagship.vehicle.speed} km/h on ${flagship.vehicle.route || 'Depot Stand'}.`
                   : 'Initializing live fleet telemetry...'}
@@ -182,8 +182,8 @@ export default function Dashboard() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="px-3.5 py-2 rounded-xl bg-[#071a33]/75 backdrop-blur-md border border-sky-200/25">
-                <div className="text-[10px] font-mono text-sky-300">CORRIDOR WEATHER</div>
+              <div className="px-3.5 py-2 rounded-xl bg-[#0A0A0A]/80 backdrop-blur-md border border-[#007BA7]/40">
+                <div className="text-[10px] font-mono text-[#7ecce8]">CORRIDOR WEATHER</div>
                 <div className="text-sm font-bold flex items-center gap-1.5">
                   <span>{weather.icon}</span>
                   <span>
@@ -193,7 +193,7 @@ export default function Dashboard() {
               </div>
               <button
                 onClick={() => navigate('/fleet')}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#38bdf8] to-[#0284c7] text-white text-xs font-bold shadow-lg shadow-sky-900/30 hover:opacity-95 transition-opacity cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#007BA7] to-[#FF2D92] text-white text-xs font-bold shadow-lg shadow-[#FF2D92]/25 hover:opacity-95 transition-opacity cursor-pointer"
               >
                 <Navigation size={14} /> Inspect Live Lorry <ArrowUpRight size={14} />
               </button>
@@ -202,8 +202,8 @@ export default function Dashboard() {
         </motion.div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard title="Lorries Online" value={`${online}/${vsArr.length}`} icon={Truck} color="#0284c7" trend={12} sub="Active highway corridors" />
-          <StatCard title="Critical Alerts" value={critAlerts} icon={AlertTriangle} color="#ef4444" trend={-8} sub={critAlerts > 0 ? `${critAlerts} require review` : 'All systems nominal'} />
+          <StatCard title="Lorries Online" value={`${online}/${vsArr.length}`} icon={Truck} color="#007BA7" trend={12} sub="Active highway corridors" />
+          <StatCard title="Critical Alerts" value={critAlerts} icon={AlertTriangle} color="#FF2D92" trend={-8} sub={critAlerts > 0 ? `${critAlerts} require review` : 'All systems nominal'} />
           <StatCard
             title="Avg Fleet Risk"
             value={`${avgRisk}%`}
@@ -212,7 +212,7 @@ export default function Dashboard() {
             trend={-5}
             sub={avgRisk > 70 ? 'Critical threshold' : avgRisk > 40 ? 'Moderate watch' : 'Healthy stability'}
           />
-          <StatCard title="Total Active Cargo" value={`${(totalLoad / 1000).toFixed(1)}t`} icon={Package} color="#0ea5e9" trend={3} sub="Load cells calibrated" />
+          <StatCard title="Total Active Cargo" value={`${(totalLoad / 1000).toFixed(1)}t`} icon={Package} color="#007BA7" trend={3} sub="Load cells calibrated" />
         </div>
 
         <div>
@@ -256,30 +256,32 @@ export default function Dashboard() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent pointer-events-none" />
 
-                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#061830]/75 backdrop-blur-md border border-white/15">
+                    <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#0A0A0A]/80 backdrop-blur-md border border-[#007BA7]/40">
                       <span
                         className={`w-2 h-2 rounded-full ${
                           vs.vehicle.status === 'online' ? 'bg-emerald-400 animate-pulse' : vs.vehicle.status === 'idle' ? 'bg-amber-400' : 'bg-red-400'
                         }`}
                       />
-                      <span className="text-[10px] font-mono text-white uppercase">{vs.vehicle.status}</span>
+                      <span className="text-[10px] font-mono text-white uppercase">
+                        {vs.esp32Synced ? 'ESP32 LIVE' : vs.vehicle.status}
+                      </span>
                     </div>
 
                     <div className="absolute bottom-2.5 left-3.5 right-3.5 flex items-end justify-between text-white pointer-events-none">
                       <div>
                         <div className="text-base font-bold font-mono tracking-tight">{vs.vehicle.plateNumber}</div>
-                        <div className="text-[11px] text-sky-100">
+                        <div className="text-[11px] text-slate-200">
                           {vs.vehicle.model} · {vs.vehicle.driver}
                         </div>
                       </div>
-                      <ArrowUpRight size={16} className="text-sky-300 opacity-85 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                      <ArrowUpRight size={16} className="text-[#FF2D92] opacity-90 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                     </div>
                   </div>
 
                   <div className="p-4">
                     <div className="grid grid-cols-3 gap-2 text-center mb-3">
                       {[
-                        { label: 'Speed', value: `${vs.vehicle.speed}`, unit: 'km/h', color: '#0284c7' },
+                        { label: 'Speed', value: `${vs.vehicle.speed}`, unit: 'km/h', color: '#007BA7' },
                         { label: 'Imbalance', value: `${imb.imbalancePct.toFixed(0)}`, unit: '%', color: imb.statusColor },
                         { label: 'Risk', value: `${vs.risk.overall}`, unit: '%', color: riskColor },
                       ].map((m) => (
@@ -350,10 +352,10 @@ export default function Dashboard() {
               </div>
               <div className="flex items-center gap-4 text-[11px] text-[var(--foreground)]">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7]" />Risk %
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF2D92]" />Risk %
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#38bdf8]" />Load %
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#007BA7]" />Load %
                 </span>
               </div>
             </div>
@@ -361,12 +363,12 @@ export default function Dashboard() {
               <AreaChart data={FAKE_CHART}>
                 <defs>
                   <linearGradient id="riskGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0284c7" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#0284c7" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#FF2D92" stopOpacity={0.38} />
+                    <stop offset="95%" stopColor="#FF2D92" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="loadGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.38} />
-                    <stop offset="95%" stopColor="#38bdf8" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#007BA7" stopOpacity={0.42} />
+                    <stop offset="95%" stopColor="#007BA7" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="h" tick={{ fontSize: 10, fill: 'var(--chart-tick)' }} interval={3} />
@@ -380,8 +382,8 @@ export default function Dashboard() {
                     color: 'var(--foreground)',
                   }}
                 />
-                <Area type="monotone" dataKey="risk" stroke="#0284c7" fill="url(#riskGrad)" strokeWidth={2.2} dot={false} />
-                <Area type="monotone" dataKey="load" stroke="#38bdf8" fill="url(#loadGrad)" strokeWidth={2.2} dot={false} />
+                <Area type="monotone" dataKey="risk" stroke="#FF2D92" fill="url(#riskGrad)" strokeWidth={2.2} dot={false} />
+                <Area type="monotone" dataKey="load" stroke="#007BA7" fill="url(#loadGrad)" strokeWidth={2.2} dot={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -494,7 +496,7 @@ export default function Dashboard() {
                             <div className="flex-1 progress-bar">
                               <div
                                 className="progress-bar-fill"
-                                style={{ width: `${trip.progress}%`, background: trip.progress > 70 ? '#22c55e' : '#0284c7' }}
+                                style={{ width: `${trip.progress}%`, background: trip.progress > 70 ? '#22c55e' : '#007BA7' }}
                               />
                             </div>
                             <span className="text-[10px] font-mono w-8">{trip.progress}%</span>

@@ -40,12 +40,12 @@ function generateFallbackData(period) {
 }
 
 const DEFAULT_PIE_DATA = [
-  { name: 'Overload', value: 28, color: '#ef4444' },
+  { name: 'Overload', value: 28, color: '#FF2D92' },
   { name: 'High Speed', value: 22, color: '#f59e0b' },
-  { name: 'Rollover Risk', value: 18, color: '#0284c7' },
+  { name: 'Rollover Risk', value: 18, color: '#007BA7' },
   { name: 'Cargo Shift', value: 15, color: '#3b82f6' },
   { name: 'Engine Fault', value: 10, color: '#22c55e' },
-  { name: 'Battery', value: 7, color: '#06b6d4' },
+  { name: 'Battery', value: 7, color: '#7ecce8' },
 ];
 
 export default function Analytics() {
@@ -94,8 +94,8 @@ export default function Analytics() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
             { label: 'Avg Risk Score', value: '38%', trend: -12, color: '#22c55e' },
-            { label: 'Total Trips', value: `${data.reduce((s, d) => s + d.trips, 0)}`, trend: 8, color: '#0284c7' },
-            { label: 'Fuel Efficiency', value: '4.2 km/L', trend: 5, color: '#3b82f6' },
+            { label: 'Total Trips', value: `${data.reduce((s, d) => s + d.trips, 0)}`, trend: 8, color: '#007BA7' },
+            { label: 'Fuel Efficiency', value: '4.2 km/L', trend: 5, color: '#FF2D92' },
             { label: 'Downtime Hours', value: `${data.reduce((s, d) => s + d.downtime, 0)}h`, trend: -15, color: '#f59e0b' },
           ].map((m) => (
             <div key={m.label} className="cs-card">
@@ -118,14 +118,14 @@ export default function Analytics() {
               <AreaChart data={data}>
                 <defs>
                   <linearGradient id="riskG" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#ef4444" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#FF2D92" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#FF2D92" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'var(--chart-tick)' }} />
                 <YAxis tick={{ fontSize: 10, fill: 'var(--chart-tick)' }} />
                 <Tooltip contentStyle={{ background: 'var(--card-solid)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 11, color: 'var(--foreground)' }} />
-                <Area type="monotone" dataKey="risk" stroke="#ef4444" fill="url(#riskG)" strokeWidth={2} dot={false} name="Risk %" />
+                <Area type="monotone" dataKey="risk" stroke="#FF2D92" fill="url(#riskG)" strokeWidth={2} dot={false} name="Risk %" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -165,8 +165,8 @@ export default function Analytics() {
                 <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'var(--chart-tick)' }} />
                 <YAxis tick={{ fontSize: 10, fill: 'var(--chart-tick)' }} />
                 <Tooltip contentStyle={{ background: 'var(--card-solid)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 11, color: 'var(--foreground)' }} />
-                <Bar dataKey="trips" fill="#0284c7" radius={[3, 3, 0, 0]} name="Trips" />
-                <Bar dataKey="maintenance" fill="#38bdf8" radius={[3, 3, 0, 0]} name="Maintenance events" />
+                <Bar dataKey="trips" fill="#007BA7" radius={[3, 3, 0, 0]} name="Trips" />
+                <Bar dataKey="maintenance" fill="#FF2D92" radius={[3, 3, 0, 0]} name="Maintenance events" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -178,8 +178,8 @@ export default function Analytics() {
                 <XAxis dataKey="label" tick={{ fontSize: 10, fill: 'var(--chart-tick)' }} />
                 <YAxis tick={{ fontSize: 10, fill: 'var(--chart-tick)' }} />
                 <Tooltip contentStyle={{ background: 'var(--card-solid)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 11, color: 'var(--foreground)' }} />
-                <Line type="monotone" dataKey="fuel" stroke="#22c55e" strokeWidth={2} dot={false} name="Fuel %" />
-                <Line type="monotone" dataKey="load" stroke="#0284c7" strokeWidth={2} dot={false} name="Load %" />
+                <Line type="monotone" dataKey="fuel" stroke="#FF2D92" strokeWidth={2} dot={false} name="Fuel %" />
+                <Line type="monotone" dataKey="load" stroke="#007BA7" strokeWidth={2} dot={false} name="Load %" />
               </LineChart>
             </ResponsiveContainer>
           </div>

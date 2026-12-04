@@ -5,6 +5,7 @@ import {
   getLatestSensorData,
   getSensorHistory,
   ingestSensorData,
+  pollEsp32Now,
   updateDeviceConfig,
 } from '../controllers/sensorController.js';
 
@@ -17,5 +18,6 @@ router.put('/config/device', updateDeviceConfig);
 router.get('/sensors/latest', getLatestSensorData);
 router.get('/sensors/history', getSensorHistory);
 router.post('/sensors/ingest', ingestSensorData);
+router.post('/sensors/poll', pollEsp32Now);
 
 export default router;

@@ -264,14 +264,32 @@ export function generateWeather(tick) {
   };
 }
 
-function computeRisk(loadCells, imu, _obd, road, speed) {
+export function buildLoadCellsFromWeights(weights, maxW = 12000) {
+  const labels = ['Front Left', 'Front Right', 'Rear Left', 'Rear Right'];
+  const ids = ['fl', 'fr', 'rl', 'rr'];
+  return ids.map((id, i) => {
+    const w = Math.max(0, Number(weights[i]) || 0);
+    const pct = Math.min(100, (w / maxW) * 100);
+    return {
+      id,
+      label: labels[i],
+      weight: Math.round(w),
+      maxWeight: maxW,
+      percentage: Math.round(pct * 10) / 10,
+      status: pct > 90 ? 'critical' : pct > 75 ? 'warning' : 'safe',
+    };
+  });
+}
+
+export function computeRisk(loadCells, imu, _obd, road, speed) {
   const totalLoad = loadCells.reduce((s, c) => s + c.weight, 0);
   const maxTotal = 30000;
   const overloadRisk = clamp((totalLoad / maxTotal) * 100, 0, 100);
 
   const flLoad = loadCells[0].weight + loadCells[2].weight;
   const frLoad = loadCells[1].weight + loadCells[3].weight;
-  const sideImbalance = Math.abs(flLoad - frLoad) / (flLoad + frLoad);
+  const sideSum = flLoad + frLoad;
+  const sideImbalance = sideSum > 0 ? Math.abs(flLoad - frLoad) / sideSum : 0;
   const rolloverRisk = clamp(
     ((Math.abs(imu.roll) / 35) * 0.5 + sideImbalance * 0.3 + road.curvature * 0.2) * 100,
     0,

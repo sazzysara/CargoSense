@@ -72,7 +72,7 @@ export default function Sidebar() {
       style={{ overflow: 'visible' }}
     >
       <div className="flex items-center gap-3 px-4 py-4 border-b border-[var(--border)] shrink-0 overflow-hidden">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#0284c7] flex items-center justify-center shrink-0 glow-sand shadow-md">
+        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#007BA7] to-[#FF2D92] flex items-center justify-center shrink-0 glow-sand shadow-md">
           <Shield size={17} className="text-white" />
         </div>
         <AnimatePresence>
@@ -118,7 +118,7 @@ export default function Sidebar() {
             </div>
             <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-white pointer-events-none">
               <span className="text-[11px] font-mono font-bold tracking-tight">{activeVehicle.vehicle.plateNumber}</span>
-              <span className="text-[10px] font-mono text-sky-300">{activeVehicle.vehicle.speed} km/h</span>
+              <span className="text-[10px] font-mono text-[#FF2D92]">{activeVehicle.vehicle.speed} km/h</span>
             </div>
           </div>
           <div className="px-2.5 py-1.5 flex items-center gap-2">
@@ -153,7 +153,7 @@ export default function Sidebar() {
                   )}
                 </AnimatePresence>
                 {item.to === '/alerts' && unacked > 0 && (
-                  <span className="ml-auto min-w-[18px] h-[18px] rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center animate-pulse-red">
+                  <span className="ml-auto min-w-[18px] h-[18px] rounded-full bg-[#FF2D92] text-white text-[10px] font-bold flex items-center justify-center animate-pulse-red">
                     {unacked}
                   </span>
                 )}
@@ -166,7 +166,7 @@ export default function Sidebar() {
       <div className="border-t border-[var(--border)] p-3 shrink-0">
         {!sidebarCollapsed && user && (
           <div className="flex items-center gap-2.5 mb-2 px-2">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#0284c7] flex items-center justify-center text-[11px] font-bold text-white shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#007BA7] to-[#FF2D92] flex items-center justify-center text-[11px] font-bold text-white shrink-0">
               {user.avatar}
             </div>
             <div className="overflow-hidden">
@@ -179,7 +179,7 @@ export default function Sidebar() {
         )}
         <button
           onClick={handleLogout}
-          className="sidebar-item w-full text-red-500 hover:text-red-400 hover:bg-red-500/10"
+          className="sidebar-item w-full text-[#FF2D92] hover:text-[#ff6cb4] hover:bg-[#FF2D92]/10"
           title={sidebarCollapsed ? 'Logout' : undefined}
         >
           <LogOut size={15} className="shrink-0" />

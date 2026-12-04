@@ -83,7 +83,7 @@ export default function Settings() {
       <div className="flex-1 overflow-y-auto p-5 space-y-5">
         <SettingSection title="Driver Profile" icon={User}>
           <div className="flex items-center gap-4 mb-4">
-            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#0284c7] flex items-center justify-center text-2xl font-bold text-white">
+            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-[#007BA7] to-[#FF2D92] flex items-center justify-center text-2xl font-bold text-white">
               {user?.avatar}
             </div>
             <div>
@@ -123,7 +123,7 @@ export default function Settings() {
                   onClick={() => setTheme(t.id)}
                   className={`rounded-xl overflow-hidden text-left transition-all border-2 cursor-pointer ${
                     mode === t.id
-                      ? 'border-[var(--primary)] ring-2 ring-sky-400/35'
+                      ? 'border-[var(--primary)] ring-2 ring-[#FF2D92]/45'
                       : 'border-[var(--border)] opacity-80 hover:opacity-100'
                   }`}
                 >
@@ -238,7 +238,7 @@ export default function Settings() {
             onClick={save}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] text-white text-sm font-bold hover:opacity-90"
+            className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#007BA7] to-[#FF2D92] text-white text-sm font-bold hover:opacity-90"
           >
             <Save size={15} />
             {saved ? 'Saved!' : 'Save Settings'}

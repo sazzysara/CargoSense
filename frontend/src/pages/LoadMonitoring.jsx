@@ -5,6 +5,7 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'rec
 import { AlertTriangle, ArrowLeft, ArrowRight } from 'lucide-react';
 import { getVehicleMedia } from '../data/fleetMedia';
 import LorryImbalancePhoto from '../components/LorryImbalancePhoto';
+import LoadCellBasementShowcase from '../components/LoadCellBasementShowcase';
 
 function LoadCell({ label, weight, maxWeight, percentage, status, position }) {
   const color = status === 'critical' ? '#ef4444' : status === 'warning' ? '#f59e0b' : '#22c55e';
@@ -149,6 +150,9 @@ export default function LoadMonitoring() {
           </div>
         </div>
 
+        {/* ESP32 10.195.254.89 4-Load-Cell Basement Showcase & Real-Time Weight Distribution Table */}
+        <LoadCellBasementShowcase simLoadCells={loadCells} vehiclePlate={vs.vehicle.plateNumber} />
+
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
             { label: 'Total Load', value: `${(totalWeight / 1000).toFixed(2)}t`, color: totalPct > 90 ? '#ef4444' : '#22c55e', sub: `${totalPct.toFixed(1)}% capacity` },
@@ -205,11 +209,11 @@ export default function LoadMonitoring() {
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
               <div className="sm:col-span-8 relative bg-[var(--muted)] rounded-xl overflow-hidden border border-[var(--border)]" style={{ height: 220 }}>
                 <svg viewBox="0 0 320 220" className="w-full h-full">
-                  <rect x="95" y="14" width="130" height="32" rx="8" fill="#0284c7" fillOpacity="0.32" stroke="#38bdf8" strokeWidth="1.5" />
-                  <text x="160" y="34" textAnchor="middle" fill="#0a2540" fontSize="9" fontFamily="monospace" fontWeight="bold">CAB · FRONT</text>
-                  <rect x="55" y="52" width="210" height="150" rx="10" fill="rgba(7, 26, 51, 0.25)" stroke="#0284c7" strokeWidth="2" strokeDasharray="6 3" />
-                  <line x1="160" y1="52" x2="160" y2="202" stroke="#38bdf8" strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
-                  <line x1="55" y1="127" x2="265" y2="127" stroke="#38bdf8" strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
+                  <rect x="95" y="14" width="130" height="32" rx="8" fill="#007BA7" fillOpacity="0.32" stroke="#007BA7" strokeWidth="1.5" />
+                  <text x="160" y="34" textAnchor="middle" fill="#e6f7ff" fontSize="9" fontFamily="monospace" fontWeight="bold">CAB · FRONT</text>
+                  <rect x="55" y="52" width="210" height="150" rx="10" fill="rgba(10, 10, 10, 0.35)" stroke="#007BA7" strokeWidth="2" strokeDasharray="6 3" />
+                  <line x1="160" y1="52" x2="160" y2="202" stroke="#FF2D92" strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
+                  <line x1="55" y1="127" x2="265" y2="127" stroke="#FF2D92" strokeWidth="0.8" strokeDasharray="3 3" opacity="0.6" />
 
                   <rect x="64" y="60" width="90" height="60" rx="8" fill={flCol} fillOpacity="0.2" stroke={flCol} strokeWidth="1.5" />
                   <rect x="166" y="60" width="90" height="60" rx="8" fill={frCol} fillOpacity="0.2" stroke={frCol} strokeWidth="1.5" />
@@ -238,7 +242,7 @@ export default function LoadMonitoring() {
                         x={Math.max(66, Math.min(208, box.x)) + box.w / 2}
                         y={box.y + box.h / 2 + 3}
                         textAnchor="middle"
-                        fill="#071a33"
+                        fill="#0A0A0A"
                         fontSize="8.5"
                         fontWeight="bold"
                         fontFamily="monospace"
@@ -257,19 +261,19 @@ export default function LoadMonitoring() {
               <div className="sm:col-span-4 bg-[var(--muted)] rounded-xl border border-[var(--border)] p-3 flex flex-col items-center justify-between" style={{ height: 220 }}>
                 <div className="text-[9px] font-mono text-[var(--muted-foreground)]">REAR ROLL TILT</div>
                 <svg viewBox="0 0 140 130" className="w-full h-32">
-                  <line x1="12" y1="108" x2="128" y2="108" stroke="#38bdf8" strokeWidth="1.5" strokeDasharray="4 3" />
+                  <line x1="12" y1="108" x2="128" y2="108" stroke="#FF2D92" strokeWidth="1.5" strokeDasharray="4 3" />
                   <g transform={`translate(70, 82) rotate(${rollAngle})`} style={{ transition: 'transform 0.45s ease' }}>
-                    <rect x="-46" y="4" width="92" height="8" rx="2" fill="#0284c7" stroke="#38bdf8" strokeWidth="1" />
-                    <line x1="-44" y1="4" x2="-44" y2="-38" stroke="#38bdf8" strokeWidth="2" />
-                    <line x1="44" y1="4" x2="44" y2="-38" stroke="#38bdf8" strokeWidth="2" />
+                    <rect x="-46" y="4" width="92" height="8" rx="2" fill="#007BA7" stroke="#7ecce8" strokeWidth="1" />
+                    <line x1="-44" y1="4" x2="-44" y2="-38" stroke="#007BA7" strokeWidth="2" />
+                    <line x1="44" y1="4" x2="44" y2="-38" stroke="#007BA7" strokeWidth="2" />
                     <rect x={-38 + shiftPx * 0.35} y="-28" width="30" height="30" rx="3" fill={flCol} fillOpacity="0.82" stroke="#ffffff" strokeWidth="1" />
                     <rect x={8 + shiftPx * 0.35} y="-28" width="30" height="30" rx="3" fill={frCol} fillOpacity="0.82" stroke="#ffffff" strokeWidth="1" />
-                    <rect x="-40" y="12" width="12" height="14" rx="3" fill="#071a33" stroke="#7dd3fc" strokeWidth="1" />
-                    <rect x="28" y="12" width="12" height="14" rx="3" fill="#071a33" stroke="#7dd3fc" strokeWidth="1" />
+                    <rect x="-40" y="12" width="12" height="14" rx="3" fill="#0A0A0A" stroke="#FF2D92" strokeWidth="1" />
+                    <rect x="28" y="12" width="12" height="14" rx="3" fill="#0A0A0A" stroke="#FF2D92" strokeWidth="1" />
                   </g>
                 </svg>
                 <div className="text-center">
-                  <div className="text-xs font-mono font-bold" style={{ color: Math.abs(rollAngle) > 12 ? '#ef4444' : Math.abs(rollAngle) > 6 ? '#f59e0b' : '#0284c7' }}>
+                  <div className="text-xs font-mono font-bold" style={{ color: Math.abs(rollAngle) > 12 ? '#ef4444' : Math.abs(rollAngle) > 6 ? '#f59e0b' : '#007BA7' }}>
                     {rollAngle.toFixed(1)}° TILT
                   </div>
                   <div className="text-[9px] text-[var(--muted-foreground)]">
@@ -302,10 +306,10 @@ export default function LoadMonitoring() {
             <AreaChart data={trendData}>
               <defs>
                 {[
-                  ['fl', '#ef4444'],
+                  ['fl', '#FF2D92'],
                   ['fr', '#f59e0b'],
                   ['rl', '#22c55e'],
-                  ['rr', '#0284c7'],
+                  ['rr', '#007BA7'],
                 ].map(([k, c]) => (
                   <linearGradient key={k} id={`grad-${k}`} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor={c} stopOpacity={0.3} />
@@ -317,10 +321,10 @@ export default function LoadMonitoring() {
               <YAxis tick={{ fontSize: 10, fill: 'var(--chart-tick)' }} />
               <Tooltip contentStyle={{ background: 'var(--card-solid)', border: '1px solid var(--border)', borderRadius: 8, fontSize: 11, color: 'var(--foreground)' }} />
               {[
-                ['fl', '#ef4444', 'Front Left'],
+                ['fl', '#FF2D92', 'Front Left'],
                 ['fr', '#f59e0b', 'Front Right'],
                 ['rl', '#22c55e', 'Rear Left'],
-                ['rr', '#0284c7', 'Rear Right'],
+                ['rr', '#007BA7', 'Rear Right'],
               ].map(([k, c, n]) => (
                 <Area key={k} type="monotone" dataKey={k} stroke={c} fill={`url(#grad-${k})`} strokeWidth={1.5} dot={false} name={n} />
               ))}

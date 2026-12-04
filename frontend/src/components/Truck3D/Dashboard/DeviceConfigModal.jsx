@@ -27,8 +27,8 @@ export default function DeviceConfigModal({ isOpen, onClose }) {
     e.preventDefault();
     updateDeviceConfig({
       mode: form.mode,
-      deviceHost: form.deviceHost.trim() || '192.168.1.100',
-      devicePort: Number(form.devicePort) || 5000,
+      deviceHost: form.deviceHost.trim() || '10.195.254.89',
+      devicePort: Number(form.devicePort) || 80,
       deviceProtocol: form.deviceProtocol,
       backendUrl: form.backendUrl.trim() || 'http://localhost:5000',
       backendWsUrl: form.backendWsUrl.trim() || 'ws://localhost:5000/ws',
@@ -125,7 +125,7 @@ export default function DeviceConfigModal({ isOpen, onClose }) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div className="sm:col-span-2">
               <label className="block text-[11px] text-[var(--text-secondary)] mb-1">
-                Device IP / Host (Placeholder)
+                ESP32 IP / Host
               </label>
               <input
                 type="text"
@@ -133,7 +133,7 @@ export default function DeviceConfigModal({ isOpen, onClose }) {
                 onChange={(e) =>
                   setForm({ ...form, deviceHost: e.target.value })
                 }
-                placeholder="192.168.1.100"
+                placeholder="10.195.254.89"
                 className="w-full px-2.5 py-1.5 rounded bg-black border border-[var(--border-subtle)] text-[var(--text-primary)] hud-mono"
               />
             </div>

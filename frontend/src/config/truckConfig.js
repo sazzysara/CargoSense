@@ -104,12 +104,12 @@ export const RENDER_MODES = {
 };
 
 export const DEFAULT_DEVICE_CONFIG = {
-  // Placeholder device IP & port — configure via Dashboard or backend env
-  deviceHost: '192.168.1.100',
-  devicePort: 5000,
+  // ESP32 Load Cell Gateway IP & port — configurable via Dashboard or backend env
+  deviceHost: '10.195.254.89',
+  devicePort: 80,
   deviceProtocol: 'http', // 'http' | 'ws'
   backendUrl: 'http://localhost:5000',
   backendWsUrl: 'ws://localhost:5000/ws',
-  pollingIntervalMs: 2000,
+  pollingIntervalMs: 1500,
   mode: 'backend', // 'mock' | 'backend' | 'direct'
 };

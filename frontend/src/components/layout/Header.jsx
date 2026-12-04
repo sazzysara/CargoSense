@@ -117,7 +117,7 @@ export default function Header({ title, subtitle }) {
           <motion.span
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center"
+            className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#FF2D92] text-white text-[9px] font-bold flex items-center justify-center"
           >
             {unacked > 9 ? '9+' : unacked}
           </motion.span>
@@ -128,7 +128,7 @@ export default function Header({ title, subtitle }) {
         <button
           onClick={() => navigate('/settings')}
           title={`${user.name} (${user.role.replace('_', ' ')})`}
-          className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#0284c7] flex items-center justify-center text-[12px] font-bold text-white cursor-pointer shadow-sm hover:opacity-90 transition-opacity"
+          className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#007BA7] to-[#FF2D92] flex items-center justify-center text-[12px] font-bold text-white cursor-pointer shadow-sm hover:opacity-90 transition-opacity"
         >
           {user.avatar}
         </button>

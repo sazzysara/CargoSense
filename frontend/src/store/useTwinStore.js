@@ -38,6 +38,10 @@ export const useTwinStore = create((set, get) => ({
 
   // Normalized Real-time Telemetry State (missing values remain null -> displayed as N/A)
   telemetry: {
+    frontLeft: null,
+    frontRight: null,
+    rearLeft: null,
+    rearRight: null,
     totalWeight: null,
     frontAxleWeight: null,
     rearAxleWeight: null,
@@ -150,10 +154,14 @@ export const useTwinStore = create((set, get) => ({
       };
     }),
 
-  clearTelemetry: () =>
+    clearTelemetry: () =>
     set({
       dataSource: 'none',
       telemetry: {
+        frontLeft: null,
+        frontRight: null,
+        rearLeft: null,
+        rearRight: null,
         totalWeight: null,
         frontAxleWeight: null,
         rearAxleWeight: null,

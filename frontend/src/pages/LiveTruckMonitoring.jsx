@@ -121,15 +121,15 @@ export default function LiveTruckMonitoring() {
                     className="absolute inset-0 w-full h-full"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent pointer-events-none" />
-                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#061830]/75 backdrop-blur-md border border-white/15 text-[10px] font-mono text-white">
+                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#0A0A0A]/80 backdrop-blur-md border border-[#007BA7]/40 text-[10px] font-mono text-white">
                     {media.specBadge}
                   </div>
                   <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between text-white pointer-events-none">
                     <div>
-                      <div className="text-[10px] font-mono text-sky-300">{media.axles}</div>
-                      <div className="text-xs font-medium text-sky-100">{media.caption}</div>
+                      <div className="text-[10px] font-mono text-[#7ecce8]">{media.axles}</div>
+                      <div className="text-xs font-medium text-slate-200">{media.caption}</div>
                     </div>
-                    <div className="px-2.5 py-1 rounded-lg bg-[#061830]/80 backdrop-blur-md border border-sky-300/25 font-mono text-xs font-bold text-sky-300">
+                    <div className="px-2.5 py-1 rounded-lg bg-[#0A0A0A]/85 backdrop-blur-md border border-[#FF2D92]/45 font-mono text-xs font-bold text-[#FF2D92]">
                       {vehicle.speed} km/h
                     </div>
                   </div>
@@ -187,10 +187,10 @@ export default function LiveTruckMonitoring() {
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="cs-card flex flex-col items-center py-4">
-                <Gauge3 value={vehicle.speed} max={120} label="Speed" unit="km/h" color="#0284c7" />
+                <Gauge3 value={vehicle.speed} max={120} label="Speed" unit="km/h" color="#007BA7" />
               </div>
               <div className="cs-card flex flex-col items-center py-4">
-                <Gauge3 value={obd.rpm} max={3000} label="Engine RPM" unit="rpm" color="#38bdf8" />
+                <Gauge3 value={obd.rpm} max={3000} label="Engine RPM" unit="rpm" color="#FF2D92" />
               </div>
               <div className="cs-card flex flex-col items-center py-4">
                 <Gauge3 value={obd.engineTemp} max={120} label="Engine Temp" unit="°C" color={obd.engineTemp > 100 ? '#ef4444' : '#f59e0b'} />
@@ -231,7 +231,7 @@ export default function LiveTruckMonitoring() {
                       <span className="font-mono text-[var(--foreground)]">{Math.round(obd.throttlePosition)}%</span>
                     </div>
                     <div className="progress-bar">
-                      <div className="progress-bar-fill" style={{ width: `${obd.throttlePosition}%`, background: '#0284c7' }} />
+                      <div className="progress-bar-fill" style={{ width: `${obd.throttlePosition}%`, background: '#007BA7' }} />
                     </div>
                   </div>
                   <div>
@@ -240,7 +240,7 @@ export default function LiveTruckMonitoring() {
                       <span className="font-mono text-[var(--foreground)]">{obd.mafRate.toFixed(1)} g/s</span>
                     </div>
                     <div className="progress-bar">
-                      <div className="progress-bar-fill" style={{ width: `${(obd.mafRate / 30) * 100}%`, background: '#3b82f6' }} />
+                      <div className="progress-bar-fill" style={{ width: `${(obd.mafRate / 30) * 100}%`, background: '#FF2D92' }} />
                     </div>
                   </div>
                 </div>
@@ -277,7 +277,7 @@ export default function LiveTruckMonitoring() {
                 <h4 className="text-[11px] font-mono text-[var(--muted-foreground)] mb-2">SPEED HISTORY (30s)</h4>
                 <ResponsiveContainer width="100%" height={85}>
                   <LineChart data={sparkData}>
-                    <Line type="monotone" dataKey="speed" stroke="#0284c7" dot={false} strokeWidth={2.2} />
+                    <Line type="monotone" dataKey="speed" stroke="#007BA7" dot={false} strokeWidth={2.2} />
                     <Tooltip contentStyle={{ display: 'none' }} />
                   </LineChart>
                 </ResponsiveContainer>

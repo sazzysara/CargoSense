@@ -10,12 +10,12 @@ export const env = {
   mongodbUri: process.env.MONGODB_URI || '',
 };
 
-// Mutable runtime Digital Twin device config (configurable via /api/config/device)
+// Mutable runtime ESP32 / Digital Twin device config (configurable via /api/config/device)
 export const runtimeDeviceConfig = {
-  deviceHost: process.env.DEVICE_HOST || '192.168.1.100',
-  devicePort: Number(process.env.DEVICE_PORT) || 5000,
+  deviceHost: process.env.DEVICE_HOST || '10.195.254.89',
+  devicePort: Number(process.env.DEVICE_PORT) || 80,
   deviceProtocol: process.env.DEVICE_PROTOCOL || 'http',
-  devicePath: process.env.DEVICE_PATH || '/sensors',
-  pollingIntervalMs: Math.max(500, Number(process.env.POLLING_INTERVAL_MS) || 2000),
+  devicePath: process.env.DEVICE_PATH || '/',
+  pollingIntervalMs: Math.max(500, Number(process.env.POLLING_INTERVAL_MS) || 1500),
   mockMode: process.env.MOCK_MODE !== 'false',
 };

@@ -8,8 +8,8 @@ import LorryImbalancePhoto from '../components/LorryImbalancePhoto';
 import { toast } from 'sonner';
 
 const DEMO_ACCOUNTS = [
-  { email: 'admin@cargosense.io', role: 'Admin', color: '#ef4444' },
-  { email: 'fleet@cargosense.io', role: 'Fleet Manager', color: '#0284c7' },
+  { email: 'admin@cargosense.io', role: 'Admin', color: '#FF2D92' },
+  { email: 'fleet@cargosense.io', role: 'Fleet Manager', color: '#007BA7' },
   { email: 'driver@cargosense.io', role: 'Driver', color: '#16a34a' },
   { email: 'warehouse@cargosense.io', role: 'Warehouse', color: '#d97706' },
   { email: 'supervisor@cargosense.io', role: 'Supervisor', color: '#2563eb' },
@@ -117,39 +117,39 @@ export default function Login() {
         style={{
           background:
             mode === 'dark'
-              ? 'linear-gradient(120deg, rgba(7, 26, 51, 0.88) 0%, rgba(11, 35, 68, 0.78) 52%, rgba(7, 26, 51, 0.92) 100%)'
-              : 'linear-gradient(120deg, rgba(7, 45, 86, 0.72) 0%, rgba(14, 116, 180, 0.48) 48%, rgba(223, 240, 252, 0.92) 100%)',
+              ? 'linear-gradient(120deg, rgba(10, 10, 10, 0.90) 0%, rgba(0, 123, 167, 0.28) 52%, rgba(10, 10, 10, 0.94) 100%)'
+              : 'linear-gradient(120deg, rgba(10, 10, 10, 0.78) 0%, rgba(0, 123, 167, 0.52) 48%, rgba(242, 246, 249, 0.94) 100%)',
         }}
       />
 
       <div className="hidden lg:flex flex-col justify-between w-[56%] relative z-10 p-12 text-white">
         <div>
           <div className="flex items-center gap-3.5 mb-12">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#38bdf8] to-[#0284c7] flex items-center justify-center glow-sand shadow-lg">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#007BA7] to-[#FF2D92] flex items-center justify-center glow-sand shadow-lg">
               <Shield size={22} className="text-white" />
             </div>
             <div>
               <div className="text-2xl font-bold tracking-tight text-white">CargoSense</div>
-              <div className="text-[11px] text-sky-200 font-mono tracking-wider">ENTERPRISE FLEET AI · v2.4</div>
+              <div className="text-[11px] text-[#7ecce8] font-mono tracking-wider">ENTERPRISE FLEET AI · v2.4</div>
             </div>
-            <div className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#071a33]/70 backdrop-blur-md border border-sky-300/25 text-[11px] font-mono text-sky-100">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="ml-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0A0A0A]/80 backdrop-blur-md border border-[#007BA7]/45 text-[11px] font-mono text-white">
+              <span className="w-2 h-2 rounded-full bg-[#FF2D92] animate-pulse" />
               TELEMETRY STREAM READY
             </div>
           </div>
 
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-400/20 border border-sky-300/40 text-sky-100 text-[11px] font-mono mb-5 backdrop-blur-md">
-              <Truck size={12} /> COMMERCIAL LORRY SAFETY &amp; LOAD INTELLIGENCE
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#007BA7]/25 border border-[#FF2D92]/45 text-white text-[11px] font-mono mb-5 backdrop-blur-md">
+              <Truck size={12} className="text-[#FF2D92]" /> COMMERCIAL LORRY SAFETY &amp; LOAD INTELLIGENCE
             </div>
             <h1 className="text-4xl xl:text-5xl font-extrabold mb-4 leading-[1.12] tracking-tight drop-shadow-sm text-white">
               Next-Gen Heavy<br />
-              <span className="bg-gradient-to-r from-[#7dd3fc] via-white to-[#bae6fd] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#29a8d8] via-white to-[#FF2D92] bg-clip-text text-transparent">
                 Commercial Lorry
               </span><br />
               Safety Platform
             </h1>
-            <p className="text-sky-100/90 text-base leading-relaxed max-w-lg mb-8">
+            <p className="text-slate-200/90 text-base leading-relaxed max-w-lg mb-8">
               Real-time axle load balancing, AI dashcam vision, 3D digital twin telemetry, and predictive rollover protection across your entire logistics fleet.
             </p>
           </motion.div>
@@ -161,7 +161,7 @@ export default function Login() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.25 + idx * 0.08 }}
-                className="group relative rounded-xl overflow-hidden border border-sky-200/30 bg-[#071a33]/55 backdrop-blur-md shadow-lg"
+                className="group relative rounded-xl overflow-hidden border border-[#007BA7]/40 bg-[#0A0A0A]/70 backdrop-blur-md shadow-lg"
               >
                 <LorryImbalancePhoto
                   src={item.img}
@@ -172,9 +172,9 @@ export default function Login() {
                   className="h-20 w-full"
                   imgClassName="group-hover:scale-110"
                 />
-                <div className="p-2 bg-[#071a33]/85 backdrop-blur-md">
+                <div className="p-2 bg-[#0A0A0A]/90 backdrop-blur-md">
                   <div className="text-[10px] font-semibold text-white truncate">{item.label}</div>
-                  <div className="text-[9px] font-mono text-sky-300">{item.tag}</div>
+                  <div className="text-[9px] font-mono text-[#7ecce8]">{item.tag}</div>
                 </div>
               </motion.div>
             ))}
@@ -192,11 +192,11 @@ export default function Login() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4 + i * 0.08 }}
-              className="rounded-2xl p-4 border border-sky-200/25 bg-[#071a33]/65 backdrop-blur-xl"
+              className="rounded-2xl p-4 border border-[#007BA7]/35 bg-[#0A0A0A]/75 backdrop-blur-xl"
             >
               <div className="text-2xl font-bold text-white font-mono">{stat.value}</div>
-              <div className="text-[11px] font-medium text-sky-300 mt-0.5">{stat.label}</div>
-              <div className="text-[10px] text-sky-100/75 mt-0.5">{stat.sub}</div>
+              <div className="text-[11px] font-medium text-[#FF2D92] mt-0.5">{stat.label}</div>
+              <div className="text-[10px] text-slate-300/80 mt-0.5">{stat.sub}</div>
             </motion.div>
           ))}
         </div>
@@ -232,7 +232,7 @@ export default function Login() {
           className="w-full max-w-md cs-card p-7 sm:p-8"
         >
           <div className="lg:hidden flex items-center gap-2.5 mb-6">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#0284c7] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#007BA7] to-[#FF2D92] flex items-center justify-center">
               <Shield size={18} className="text-white" />
             </div>
             <div>
@@ -311,7 +311,7 @@ export default function Login() {
                   type="checkbox"
                   checked={remember}
                   onChange={(e) => setRemember(e.target.checked)}
-                  className="w-3.5 h-3.5 rounded accent-[#0284c7]"
+                  className="w-3.5 h-3.5 rounded accent-[#007BA7]"
                 />
                 <span className="text-[12px] text-[var(--muted-foreground)]">Remember me</span>
               </label>
@@ -337,7 +337,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] text-white text-[13px] font-bold flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-lg shadow-sky-600/25 disabled:opacity-60 cursor-pointer"
+              className="w-full h-11 rounded-xl bg-gradient-to-r from-[#007BA7] to-[#FF2D92] text-white text-[13px] font-bold flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-lg shadow-[#FF2D92]/25 disabled:opacity-60 cursor-pointer"
             >
               {loading ? (
                 <div className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
@@ -363,7 +363,7 @@ export default function Login() {
                     type="button"
                     onClick={() => setEmail(acc.email)}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border transition-all cursor-pointer ${
-                      selected ? 'ring-2 ring-sky-500/50 scale-[1.02]' : 'hover:opacity-90'
+                      selected ? 'ring-2 ring-[#FF2D92]/60 scale-[1.02]' : 'hover:opacity-90'
                     }`}
                     style={{
                       borderColor: `${acc.color}55`,

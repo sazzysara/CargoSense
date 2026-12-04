@@ -91,6 +91,43 @@ export default function WeightDistribution() {
           </div>
         </div>
 
+        {/* 4-Corner Load Cell Real-Time Table (FL / FR / RL / RR) */}
+        <div className="rounded border border-[var(--border-subtle)] bg-black/50 overflow-hidden">
+          <table className="w-full text-[11px] hud-mono">
+            <thead>
+              <tr className="border-b border-[var(--border-subtle)] text-[9px] text-[var(--text-muted)] uppercase">
+                <th className="text-left py-1.5 px-2">Load Cell</th>
+                <th className="text-right py-1.5 px-2">Weight</th>
+                <th className="text-right py-1.5 px-2">Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              {[
+                { label: 'Front Left (FL)', val: telemetry.frontLeft },
+                { label: 'Front Right (FR)', val: telemetry.frontRight },
+                { label: 'Rear Left (RL)', val: telemetry.rearLeft },
+                { label: 'Rear Right (RR)', val: telemetry.rearRight },
+              ].map((cell) => {
+                const share =
+                  cell.val != null && dist.total > 0
+                    ? ((cell.val / dist.total) * 100).toFixed(1)
+                    : null;
+                return (
+                  <tr key={cell.label} className="border-b border-[var(--border-subtle)]/40 last:border-0">
+                    <td className="py-1.5 px-2 text-[var(--text-secondary)]">{cell.label}</td>
+                    <td className="py-1.5 px-2 text-right font-semibold text-[var(--cyan-primary)]">
+                      {formatMetric(cell.val, 'kg')}
+                    </td>
+                    <td className="py-1.5 px-2 text-right text-[var(--text-muted)]">
+                      {share != null ? `${share}%` : 'N/A'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
         {/* Dynamic Distribution Bar */}
         <div className="space-y-1">
           <div className="flex justify-between text-[10px] text-[var(--text-secondary)] hud-mono">

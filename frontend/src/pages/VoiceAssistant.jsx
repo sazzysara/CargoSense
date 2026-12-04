@@ -162,7 +162,7 @@ export default function VoiceAssistant() {
             <button
               onClick={handlePlay}
               disabled={isPlaying}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] text-white text-sm font-bold hover:opacity-90 disabled:opacity-50 transition-all"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#007BA7] to-[#FF2D92] text-white text-sm font-bold hover:opacity-90 disabled:opacity-50 transition-all"
             >
               <Play size={15} /> {isPlaying ? 'Playing...' : 'Play Alert'}
             </button>

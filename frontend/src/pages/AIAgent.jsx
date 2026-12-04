@@ -156,7 +156,7 @@ export default function AIAgent() {
             >
               <div className="flex items-center gap-3 mb-4">
                 <div className="relative w-8 h-8">
-                  <div className="absolute inset-0 rounded-full border-2 border-sky-400/30 border-t-sky-400 animate-spin" />
+                  <div className="absolute inset-0 rounded-full border-2 border-[#007BA7]/35 border-t-[#FF2D92] animate-spin" />
                   <Brain size={16} className="absolute inset-0 m-auto text-[var(--primary)]" />
                 </div>
                 <div>
@@ -177,7 +177,7 @@ export default function AIAgent() {
                         i < thinkingStep
                           ? 'bg-green-500/20 text-green-500'
                           : i === thinkingStep
-                            ? 'bg-sky-400/25 border border-sky-400'
+                            ? 'bg-[#FF2D92]/25 border border-[#FF2D92]'
                             : 'bg-[var(--muted)]'
                       }`}
                     >
@@ -266,14 +266,14 @@ export default function AIAgent() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {vs &&
                     [
-                      { label: 'IMU Roll', value: `${vs.imu.roll.toFixed(1)}°`, color: '#ef4444' },
-                      { label: 'Load Total', value: `${(vs.loadCells.reduce((s, c) => s + c.weight, 0) / 1000).toFixed(2)}t`, color: '#3b82f6' },
-                      { label: 'Speed', value: `${vs.vehicle.speed} km/h`, color: '#0284c7' },
+                      { label: 'IMU Roll', value: `${vs.imu.roll.toFixed(1)}°`, color: '#FF2D92' },
+                      { label: 'Load Total', value: `${(vs.loadCells.reduce((s, c) => s + c.weight, 0) / 1000).toFixed(2)}t`, color: '#007BA7' },
+                      { label: 'Speed', value: `${vs.vehicle.speed} km/h`, color: '#007BA7' },
                       { label: 'Curvature', value: `${(vs.road.curvature * 100).toFixed(0)}%`, color: '#f59e0b' },
                       { label: 'Gradient', value: `${vs.road.gradient.toFixed(1)}%`, color: '#22c55e' },
                       { label: 'Eng Temp', value: `${vs.obd.engineTemp.toFixed(0)}°C`, color: '#f59e0b' },
-                      { label: 'Battery', value: `${vs.obd.batteryVoltage.toFixed(2)}V`, color: '#0ea5e9' },
-                      { label: 'Vibration', value: `${vs.imu.vibration.toFixed(2)}g`, color: '#38bdf8' },
+                      { label: 'Battery', value: `${vs.obd.batteryVoltage.toFixed(2)}V`, color: '#007BA7' },
+                      { label: 'Vibration', value: `${vs.imu.vibration.toFixed(2)}g`, color: '#FF2D92' },
                     ].map((m) => (
                       <div key={m.label} className="flex flex-col items-center p-2 rounded-lg bg-[var(--muted)]">
                         <span className="text-[10px] text-[var(--muted-foreground)]">{m.label}</span>

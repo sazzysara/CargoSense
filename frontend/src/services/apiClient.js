@@ -111,4 +111,19 @@ export const apiClient = {
       method: 'PUT',
       body: JSON.stringify(payload),
     }),
+
+  getLatestSensors: () => request('/sensors/latest'),
+
+  getDeviceConfig: () => request('/config/device'),
+
+  updateDeviceConfig: (payload) =>
+    request('/config/device', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    }),
+
+  pollEsp32Now: () =>
+    request('/sensors/poll', {
+      method: 'POST',
+    }),
 };

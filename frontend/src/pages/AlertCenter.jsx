@@ -95,8 +95,8 @@ export default function AlertCenter() {
           {[
             { label: 'Critical Alerts', count: stats.critical, color: '#ef4444' },
             { label: 'Warnings', count: stats.warning, color: '#f59e0b' },
-            { label: 'Unacknowledged', count: stats.unacked, color: '#0284c7' },
-            { label: 'Total Today', count: stats.total, color: '#3b82f6' },
+            { label: 'Unacknowledged', count: stats.unacked, color: '#FF2D92' },
+            { label: 'Total Today', count: stats.total, color: '#007BA7' },
           ].map((s) => (
             <div key={s.label} className="cs-card">
               <div className="text-[10px] text-[var(--muted-foreground)]">{s.label}</div>

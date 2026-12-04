@@ -100,7 +100,7 @@ export default function LorryImbalancePhoto({
 
       {/* Compact mode: mini open-cargo shift bar */}
       {compact ? (
-        <div className="absolute bottom-1 left-1 right-1 flex items-center justify-between gap-1 px-1.5 py-0.5 rounded bg-[#061830]/80 backdrop-blur-sm border border-white/15">
+        <div className="absolute bottom-1 left-1 right-1 flex items-center justify-between gap-1 px-1.5 py-0.5 rounded bg-[#0A0A0A]/85 backdrop-blur-sm border border-[#007BA7]/35">
           <div className="flex items-center gap-0.5 flex-1">
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: info.flColor }} />
             <span className="w-1.5 h-1.5 rounded-full" style={{ background: info.rlColor }} />
@@ -125,9 +125,9 @@ export default function LorryImbalancePhoto({
       ) : (
         /* Full Open-Cargo X-Ray Cutaway HUD on the lorry photo */
         <div className="absolute top-2.5 right-2.5 z-10 pointer-events-none flex flex-col items-end gap-1.5">
-          <div className="rounded-xl bg-[#061830]/82 backdrop-blur-md border border-sky-300/30 px-2.5 py-1.5 shadow-lg">
+          <div className="rounded-xl bg-[#0A0A0A]/85 backdrop-blur-md border border-[#007BA7]/45 px-2.5 py-1.5 shadow-lg">
             <div className="flex items-center justify-between gap-3 mb-1">
-              <span className="text-[8px] font-mono tracking-wider text-sky-200">OPEN CARGO BAY</span>
+              <span className="text-[8px] font-mono tracking-wider text-[#7ecce8]">OPEN CARGO BAY</span>
               <span className="text-[9px] font-mono font-bold" style={{ color: info.statusColor }}>
                 {info.imbalancePct > 8
                   ? `${info.heavySide === 'left' ? '← LEFT' : '→ RIGHT'} ${info.imbalancePct.toFixed(1)}%`
@@ -137,9 +137,9 @@ export default function LorryImbalancePhoto({
 
             <div className="flex items-center gap-2">
               <svg viewBox="0 0 74 44" className="w-16 h-9">
-                <rect x="4" y="4" width="66" height="36" rx="4" fill="rgba(7,26,51,0.55)" stroke="#7dd3fc" strokeWidth="1" strokeDasharray="3 2" />
-                <line x1="37" y1="4" x2="37" y2="40" stroke="#7dd3fc" strokeWidth="0.6" opacity="0.45" />
-                <line x1="4" y1="22" x2="70" y2="22" stroke="#7dd3fc" strokeWidth="0.6" opacity="0.45" />
+                <rect x="4" y="4" width="66" height="36" rx="4" fill="rgba(10,10,10,0.68)" stroke="#007BA7" strokeWidth="1" strokeDasharray="3 2" />
+                <line x1="37" y1="4" x2="37" y2="40" stroke="#007BA7" strokeWidth="0.6" opacity="0.55" />
+                <line x1="4" y1="22" x2="70" y2="22" stroke="#007BA7" strokeWidth="0.6" opacity="0.55" />
                 <rect x={10 + shiftX * 0.4} y="7" width="22" height="12" rx="2" fill={info.flColor} fillOpacity="0.88" />
                 <rect x={42 + shiftX * 0.4} y="7" width="22" height="12" rx="2" fill={info.frColor} fillOpacity="0.88" />
                 <rect x={10 + shiftX * 0.4} y="25" width="22" height="12" rx="2" fill={info.rlColor} fillOpacity="0.88" />
@@ -147,11 +147,11 @@ export default function LorryImbalancePhoto({
               </svg>
 
               <svg viewBox="0 0 46 38" className="w-11 h-9">
-                <line x1="4" y1="33" x2="42" y2="33" stroke="#7dd3fc" strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />
+                <line x1="4" y1="33" x2="42" y2="33" stroke="#FF2D92" strokeWidth="1" strokeDasharray="2 2" opacity="0.7" />
                 <g transform={`translate(23, 24) rotate(${(tiltDeg * 2.5).toFixed(1)})`}>
-                  <rect x="-16" y="2" width="32" height="3" rx="1" fill="#38bdf8" />
-                  <line x1="-15" y1="2" x2="-15" y2="-13" stroke="#bae6fd" strokeWidth="1.2" />
-                  <line x1="15" y1="2" x2="15" y2="-13" stroke="#bae6fd" strokeWidth="1.2" />
+                  <rect x="-16" y="2" width="32" height="3" rx="1" fill="#007BA7" />
+                  <line x1="-15" y1="2" x2="-15" y2="-13" stroke="#7ecce8" strokeWidth="1.2" />
+                  <line x1="15" y1="2" x2="15" y2="-13" stroke="#7ecce8" strokeWidth="1.2" />
                   <rect x={-13 + shiftX * 0.25} y="-10" width="11" height="11" rx="1.5" fill={info.flColor} />
                   <rect x={2 + shiftX * 0.25} y="-10" width="11" height="11" rx="1.5" fill={info.frColor} />
                 </g>

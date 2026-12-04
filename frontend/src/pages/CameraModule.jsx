@@ -7,12 +7,12 @@ import { useSimStore } from '../stores/appStore';
 
 const DETECTION_CLASSES = [
   { label: 'Car', color: '#22c55e' },
-  { label: 'Truck', color: '#3b82f6' },
+  { label: 'Truck', color: '#007BA7' },
   { label: 'Person', color: '#f59e0b' },
   { label: 'Stop Sign', color: '#ef4444' },
-  { label: 'Traffic Light', color: '#38bdf8' },
-  { label: 'Obstacle', color: '#ef4444' },
-  { label: 'Lane Marker', color: '#06b6d4' },
+  { label: 'Traffic Light', color: '#FF2D92' },
+  { label: 'Obstacle', color: '#FF2D92' },
+  { label: 'Lane Marker', color: '#007BA7' },
 ];
 
 const CAMERA_FEEDS = [
@@ -62,11 +62,11 @@ function DetectionCanvas({ detections, frameIndex, bgSrc, isLive, roll, imbalanc
       ctx.fillStyle = 'rgba(7, 23, 56, 0.22)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     } else {
-      ctx.fillStyle = '#071a33';
+      ctx.fillStyle = '#0A0A0A';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
 
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+    ctx.strokeStyle = 'rgba(0, 123, 167, 0.9)';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.moveTo(195, canvas.height);
@@ -91,7 +91,7 @@ function DetectionCanvas({ detections, frameIndex, bgSrc, isLive, roll, imbalanc
       const tw = ctx.measureText(label).width;
       ctx.fillStyle = det.color;
       ctx.fillRect(x1, y1 - 18, tw + 10, 18);
-      ctx.fillStyle = det.color === '#38bdf8' ? '#071a33' : '#fff';
+      ctx.fillStyle = '#fff';
       ctx.fillText(label, x1 + 5, y1 - 5);
 
       const cs = 10;
@@ -115,26 +115,26 @@ function DetectionCanvas({ detections, frameIndex, bgSrc, isLive, roll, imbalanc
       const scanY = (frameIndex * 8) % canvas.height;
       const scanGrad = ctx.createLinearGradient(0, scanY - 12, 0, scanY + 12);
       scanGrad.addColorStop(0, 'transparent');
-      scanGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.38)');
+      scanGrad.addColorStop(0.5, 'rgba(255, 45, 146, 0.36)');
       scanGrad.addColorStop(1, 'transparent');
       ctx.fillStyle = scanGrad;
       ctx.fillRect(0, scanY - 12, canvas.width, 24);
     }
 
-    ctx.fillStyle = 'rgba(7, 26, 51, 0.78)';
+    ctx.fillStyle = 'rgba(10, 10, 10, 0.84)';
     ctx.fillRect(8, 8, 295, 36);
     ctx.font = 'bold 10px JetBrains Mono, monospace';
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = '#007BA7';
     ctx.fillText(`YOLO11 · UFLD ACTIVE · ${detections.length} OBJECTS`, 16, 22);
-    ctx.fillStyle = '#4ade80';
+    ctx.fillStyle = '#FF2D92';
     ctx.fillText(`FPS: ${isLive ? 26 : 0} · GPU: ${isLive ? 68 : 12}%`, 16, 36);
 
     const boxW = 186;
     const boxH = 92;
     const bx = canvas.width - boxW - 10;
     const by = canvas.height - boxH - 10;
-    ctx.fillStyle = 'rgba(7, 26, 51, 0.86)';
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.fillStyle = 'rgba(10, 10, 10, 0.88)';
+    ctx.strokeStyle = 'rgba(0, 123, 167, 0.55)';
     ctx.lineWidth = 1;
     ctx.fillRect(bx, by, boxW, boxH);
     ctx.strokeRect(bx, by, boxW, boxH);
@@ -149,9 +149,9 @@ function DetectionCanvas({ detections, frameIndex, bgSrc, isLive, roll, imbalanc
     ctx.rotate(tiltRad);
     const shiftX = heavySide === 'left' ? -Math.min(imbalancePct * 0.45, 8) : Math.min(imbalancePct * 0.45, 8);
 
-    ctx.fillStyle = '#0284c7';
+    ctx.fillStyle = '#007BA7';
     ctx.fillRect(-44, 4, 88, 6);
-    ctx.strokeStyle = '#7dd3fc';
+    ctx.strokeStyle = '#FF2D92';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(-42, 4);
@@ -265,8 +265,8 @@ export default function CameraModule() {
             onClick={toggleLive}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
               isLive
-                ? 'bg-red-500/20 text-red-400 border border-red-500/40'
-                : 'bg-gradient-to-r from-[#0284c7] to-[#0ea5e9] text-white hover:opacity-95 shadow-md font-bold'
+                ? 'bg-[#FF2D92]/20 text-[#FF2D92] border border-[#FF2D92]/50'
+                : 'bg-gradient-to-r from-[#007BA7] to-[#FF2D92] text-white hover:opacity-95 shadow-md font-bold'
             }`}
           >
             {isLive ? (
@@ -324,7 +324,7 @@ export default function CameraModule() {
                 )}
               </div>
             </div>
-            <div className="relative bg-[#071a33]">
+            <div className="relative bg-[#0A0A0A]">
               <DetectionCanvas
                 detections={detections}
                 frameIndex={frameIndex}
@@ -344,10 +344,10 @@ export default function CameraModule() {
               <h3 className="text-[11px] font-mono text-[var(--muted-foreground)] mb-3">DETECTION SUMMARY</h3>
               <div className="grid grid-cols-2 gap-2.5">
                 {[
-                  { label: 'Vehicles', count: stats.vehicles, color: '#3b82f6' },
-                  { label: 'Signs', count: stats.signs, color: '#0284c7' },
-                  { label: 'Obstacles', count: stats.obstacles, color: '#ef4444' },
-                  { label: 'Lane Lines', count: Math.max(2, stats.lanes), color: '#06b6d4' },
+                  { label: 'Vehicles', count: stats.vehicles, color: '#007BA7' },
+                  { label: 'Signs', count: stats.signs, color: '#7ecce8' },
+                  { label: 'Obstacles', count: stats.obstacles, color: '#FF2D92' },
+                  { label: 'Lane Lines', count: Math.max(2, stats.lanes), color: '#22c55e' },
                 ].map((s) => (
                   <div key={s.label} className="p-2.5 rounded-xl text-center" style={{ background: `${s.color}18`, border: `1px solid ${s.color}38` }}>
                     <div className="text-xl font-bold font-mono" style={{ color: s.color }}>

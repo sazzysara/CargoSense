@@ -4,8 +4,12 @@ import {
   simulateVehicle,
   generateAlerts,
   generateWeather,
+  buildLoadCellsFromWeights,
+  computeRisk,
 } from '../simulation/engine.js';
 import { INITIAL_TRIPS } from '../data/seedData.js';
+import { runtimeDeviceConfig } from '../config/env.js';
+import { sensorStore } from '../models/sensorStore.js';
 
 class FleetService {
   constructor() {
@@ -48,13 +52,57 @@ class FleetService {
     this.isRunning = false;
   }
 
+  mergeEsp32IntoVehicle(vs, record) {
+    if (!vs || !record) return vs;
+    const hasCorners =
+      record.frontLeft != null ||
+      record.frontRight != null ||
+      record.rearLeft != null ||
+      record.rearRight != null;
+
+    if (!hasCorners) return vs;
+
+    const loadCells = buildLoadCellsFromWeights([
+      record.frontLeft ?? vs.loadCells[0]?.weight ?? 0,
+      record.frontRight ?? vs.loadCells[1]?.weight ?? 0,
+      record.rearLeft ?? vs.loadCells[2]?.weight ?? 0,
+      record.rearRight ?? vs.loadCells[3]?.weight ?? 0,
+    ]);
+    const risk = computeRisk(loadCells, vs.imu, vs.obd, vs.road, vs.vehicle.speed);
+    return {
+      ...vs,
+      loadCells,
+      risk,
+      esp32Synced: true,
+      esp32Endpoint: record.endpoint || `http://${runtimeDeviceConfig.deviceHost}`,
+    };
+  }
+
+  applyLiveEsp32(record) {
+    if (!record || !this.vehicles.v1) return;
+    this.vehicles = {
+      ...this.vehicles,
+      v1: this.mergeEsp32IntoVehicle(this.vehicles.v1, record),
+    };
+    const snapshot = this.getSnapshot();
+    this.subscribers.forEach((listener) => {
+      listener(snapshot);
+    });
+  }
+
   step() {
     this.tick += 1;
     this.weather = generateWeather(this.tick);
 
+    const latestSensor = sensorStore.getLatest();
+    const shouldSyncEsp32 =
+      !runtimeDeviceConfig.mockMode && latestSensor && latestSensor.source === 'live';
+
     const updatedVehicles = {};
     Object.entries(this.vehicles).forEach(([id, vs]) => {
-      updatedVehicles[id] = simulateVehicle(vs, this.tick);
+      const next = simulateVehicle(vs, this.tick);
+      updatedVehicles[id] =
+        id === 'v1' && shouldSyncEsp32 ? this.mergeEsp32IntoVehicle(next, latestSensor) : next;
     });
 
     this.vehicles = updatedVehicles;
@@ -74,6 +122,7 @@ class FleetService {
       alerts: this.alerts,
       trips: this.trips,
       isRunning: this.isRunning,
+      esp32Mode: !runtimeDeviceConfig.mockMode,
       timestamp: new Date().toISOString(),
     };
   }

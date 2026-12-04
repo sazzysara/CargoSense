@@ -50,11 +50,11 @@ function LoadHeatmap({ pallets }) {
 
   return (
     <div className="relative bg-[var(--muted)] rounded-xl" style={{ height: 200 }}>
-      <svg viewBox="0 0 400 200" className="absolute inset-0 w-full h-full opacity-40">
-        <rect x="20" y="15" width="360" height="170" rx="10" fill="none" stroke="#A4B5C4" strokeWidth="1.5" strokeDasharray="5 3" />
-        <rect x="270" y="30" width="90" height="80" rx="5" fill="none" stroke="#0284c7" strokeWidth="1" />
-        <text x="200" y="10" textAnchor="middle" fill="#0284c7" fontSize="9" fontFamily="monospace">FRONT</text>
-        <text x="200" y="195" textAnchor="middle" fill="#0284c7" fontSize="9" fontFamily="monospace">REAR</text>
+      <svg viewBox="0 0 400 200" className="absolute inset-0 w-full h-full opacity-45">
+        <rect x="20" y="15" width="360" height="170" rx="10" fill="none" stroke="#007BA7" strokeWidth="1.5" strokeDasharray="5 3" />
+        <rect x="270" y="30" width="90" height="80" rx="5" fill="none" stroke="#FF2D92" strokeWidth="1" />
+        <text x="200" y="10" textAnchor="middle" fill="#007BA7" fontSize="9" fontFamily="monospace">FRONT</text>
+        <text x="200" y="195" textAnchor="middle" fill="#FF2D92" fontSize="9" fontFamily="monospace">REAR</text>
         <line x1="200" y1="15" x2="200" y2="185" stroke="#A4B5C4" strokeWidth="0.5" strokeDasharray="3 2" />
         <line x1="20" y1="100" x2="380" y2="100" stroke="#A4B5C4" strokeWidth="0.5" strokeDasharray="3 2" />
       </svg>
@@ -172,8 +172,8 @@ export default function Warehouse() {
               <h2 className="text-xl font-bold tracking-tight">Chennai Central Logistics Bay</h2>
               <p className="text-xs text-slate-200/85 mt-0.5">AI-assisted pallet placement prevents lateral rollover &amp; axle overload before dispatch</p>
             </div>
-            <div className="px-3.5 py-2 rounded-xl bg-[#071a33]/75 backdrop-blur-md border border-sky-300/25 font-mono text-xs">
-              CAPACITY: <span className="text-sky-300 font-bold">{(totalWeight / 1000).toFixed(2)}t</span> / 30.0t
+            <div className="px-3.5 py-2 rounded-xl bg-[#0A0A0A]/80 backdrop-blur-md border border-[#007BA7]/45 font-mono text-xs">
+              CAPACITY: <span className="text-[#FF2D92] font-bold">{(totalWeight / 1000).toFixed(2)}t</span> / 30.0t
             </div>
           </div>
         </div>
@@ -182,8 +182,8 @@ export default function Warehouse() {
           {[
             { label: 'Total Load', value: `${(totalWeight / 1000).toFixed(2)}t`, color: capacityPct > 90 ? '#ef4444' : '#22c55e' },
             { label: 'Capacity Used', value: `${capacityPct.toFixed(1)}%`, color: capacityPct > 90 ? '#ef4444' : capacityPct > 70 ? '#f59e0b' : '#22c55e' },
-            { label: 'Remaining', value: `${((MAX_WEIGHT - totalWeight) / 1000).toFixed(2)}t`, color: '#38bdf8' },
-            { label: 'Pallets Loaded', value: pallets.filter((p) => p.status === 'loaded').length, color: '#0284c7' },
+            { label: 'Remaining', value: `${((MAX_WEIGHT - totalWeight) / 1000).toFixed(2)}t`, color: '#FF2D92' },
+            { label: 'Pallets Loaded', value: pallets.filter((p) => p.status === 'loaded').length, color: '#007BA7' },
           ].map((m) => (
             <div key={m.label} className="cs-card">
               <div className="text-[10px] text-[var(--muted-foreground)]">{m.label}</div>
