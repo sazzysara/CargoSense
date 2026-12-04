@@ -7,9 +7,18 @@ export function isValidNumber(val) {
   return typeof val === 'number' && Number.isFinite(val) && val >= 0;
 }
 
-export function formatMetric(val, unit = '', decimals = 0) {
+export function formatMetric(val, unit = '', decimals = null) {
   if (typeof val !== 'number' || !Number.isFinite(val)) return 'N/A';
-  const formatted = decimals > 0 ? val.toFixed(decimals) : Math.round(val).toLocaleString();
+  let formatted;
+  if (decimals !== null && decimals !== undefined) {
+    formatted = decimals > 0
+      ? val.toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+      : Math.round(val).toLocaleString();
+  } else {
+    formatted = Number.isInteger(val)
+      ? val.toLocaleString()
+      : val.toLocaleString(undefined, { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  }
   return unit ? `${formatted} ${unit}` : formatted;
 }
 

@@ -91,32 +91,50 @@ export default function WeightDistribution() {
           </div>
         </div>
 
-        {/* 4-Corner Load Cell Real-Time Table (FL / FR / RL / RR) */}
+        {/* 4-Corner Load Cell Real-Time Table (ID 1..4) */}
         <div className="rounded border border-[var(--border-subtle)] bg-black/50 overflow-hidden">
           <table className="w-full text-[11px] hud-mono">
             <thead>
               <tr className="border-b border-[var(--border-subtle)] text-[9px] text-[var(--text-muted)] uppercase">
                 <th className="text-left py-1.5 px-2">Load Cell</th>
                 <th className="text-right py-1.5 px-2">Weight</th>
+                <th className="text-right py-1.5 px-2">State</th>
                 <th className="text-right py-1.5 px-2">Share</th>
               </tr>
             </thead>
             <tbody>
               {[
-                { label: 'Front Left (FL)', val: telemetry.frontLeft },
-                { label: 'Front Right (FR)', val: telemetry.frontRight },
-                { label: 'Rear Left (RL)', val: telemetry.rearLeft },
-                { label: 'Rear Right (RR)', val: telemetry.rearRight },
+                { id: 1, label: 'Front-Left (ID 1)', val: telemetry.frontLeft, meta: telemetry.cellStatus?.[1] },
+                { id: 2, label: 'Front-Right (ID 2)', val: telemetry.frontRight, meta: telemetry.cellStatus?.[2] },
+                { id: 3, label: 'Back-Left (ID 3)', val: telemetry.rearLeft, meta: telemetry.cellStatus?.[3] },
+                { id: 4, label: 'Back-Right (ID 4)', val: telemetry.rearRight, meta: telemetry.cellStatus?.[4] },
               ].map((cell) => {
                 const share =
                   cell.val != null && dist.total > 0
                     ? ((cell.val / dist.total) * 100).toFixed(1)
                     : null;
+                const okFlag = cell.meta?.ok;
+                const stableFlag = cell.meta?.stable;
                 return (
-                  <tr key={cell.label} className="border-b border-[var(--border-subtle)]/40 last:border-0">
+                  <tr key={cell.id} className="border-b border-[var(--border-subtle)]/40 last:border-0">
                     <td className="py-1.5 px-2 text-[var(--text-secondary)]">{cell.label}</td>
                     <td className="py-1.5 px-2 text-right font-semibold text-[var(--cyan-primary)]">
                       {formatMetric(cell.val, 'kg')}
+                    </td>
+                    <td className="py-1.5 px-2 text-right">
+                      {cell.meta ? (
+                        <span className="inline-flex items-center gap-1 text-[9px]">
+                          <span className={okFlag ? 'text-emerald-400' : 'text-rose-400'}>
+                            {okFlag ? 'OK' : 'FAULT'}
+                          </span>
+                          <span className="text-[var(--text-muted)]">/</span>
+                          <span className={stableFlag ? 'text-cyan-300' : 'text-amber-300'}>
+                            {stableFlag ? 'STABLE' : 'UNSTABLE'}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-[9px] text-[var(--text-muted)]">—</span>
+                      )}
                     </td>
                     <td className="py-1.5 px-2 text-right text-[var(--text-muted)]">
                       {share != null ? `${share}%` : 'N/A'}

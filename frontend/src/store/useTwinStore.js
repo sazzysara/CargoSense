@@ -20,14 +20,14 @@ export const useTwinStore = create((set, get) => ({
   autoRotate: false,
   cameraPreset: 'iso',
   cameraRequestVersion: 0,
-  zoomCommand: null, // { direction: 'in' | 'out', version: number }
+  zoomCommand: null,
 
   // Hardware Selection & Visibility
   hardwareList: INITIAL_HARDWARE_COMPONENTS,
   componentVisibility: initialVisibility,
   selectedComponentId: INITIAL_HARDWARE_COMPONENTS[0].id,
 
-  // Vehicle Limits (configurable; never assumed as verified without user input)
+  // Vehicle Limits (configurable)
   limits: { ...VEHICLE_PROFILE.verifiedLimits },
 
   // Connection & Data Source State
@@ -35,13 +35,21 @@ export const useTwinStore = create((set, get) => ({
   connectionStatus: 'disconnected', // 'disconnected' | 'connecting' | 'connected' | 'mock' | 'error'
   connectionError: null,
   dataSource: 'none', // 'none' | 'mock' | 'live'
+  isStale: false,
+  lastUpdated: null,
 
   // Normalized Real-time Telemetry State (missing values remain null -> displayed as N/A)
   telemetry: {
+    status: null,
+    device: null,
+    unit: 'kg',
+    cells: null,
+    cellStatus: null,
     frontLeft: null,
     frontRight: null,
     rearLeft: null,
     rearRight: null,
+    total_kg: null,
     totalWeight: null,
     frontAxleWeight: null,
     rearAxleWeight: null,
@@ -114,27 +122,29 @@ export const useTwinStore = create((set, get) => ({
       },
     }),
 
-  setConnectionState: ({ status, error = null, dataSource }) =>
+  setConnectionState: ({ status, error = null, dataSource, isStale, lastUpdated }) =>
     set((s) => ({
       connectionStatus: status,
       connectionError: error,
       dataSource: dataSource ?? s.dataSource,
+      isStale:
+        typeof isStale === 'boolean'
+          ? isStale
+          : status === 'connected'
+            ? false
+            : Boolean(s.lastUpdated || s.telemetry.timestamp),
+      lastUpdated: lastUpdated ?? s.lastUpdated,
     })),
 
   applyTelemetry: (normalized, source = 'live') =>
     set((s) => {
+      const ts = normalized.timestamp || new Date().toISOString();
       const entry = {
-        timeLabel: normalized.timestamp
-          ? new Date(normalized.timestamp).toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-            })
-          : new Date().toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-            }),
+        timeLabel: new Date(ts).toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }),
         totalWeight: normalized.totalWeight,
         frontAxleWeight: normalized.frontAxleWeight,
         rearAxleWeight: normalized.rearAxleWeight,
@@ -150,18 +160,28 @@ export const useTwinStore = create((set, get) => ({
       return {
         telemetry: normalized,
         dataSource: source,
+        isStale: false,
+        lastUpdated: ts,
         history: nextHistory,
       };
     }),
 
-    clearTelemetry: () =>
+  clearTelemetry: () =>
     set({
       dataSource: 'none',
+      isStale: false,
+      lastUpdated: null,
       telemetry: {
+        status: null,
+        device: null,
+        unit: 'kg',
+        cells: null,
+        cellStatus: null,
         frontLeft: null,
         frontRight: null,
         rearLeft: null,
         rearRight: null,
+        total_kg: null,
         totalWeight: null,
         frontAxleWeight: null,
         rearAxleWeight: null,

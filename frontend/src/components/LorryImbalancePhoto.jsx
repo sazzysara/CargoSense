@@ -100,29 +100,29 @@ export default function LorryImbalancePhoto({
 
       {/* Compact mode: mini open-cargo shift bar */}
       {compact ? (
-        <div className="absolute bottom-1 left-1 right-1 flex items-center justify-between gap-1 px-1.5 py-0.5 rounded bg-[#0A0A0A]/85 backdrop-blur-sm border border-[#007BA7]/35">
-          <div className="flex items-center gap-0.5 flex-1">
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: info.flColor }} />
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: info.rlColor }} />
-            <div className="flex-1 h-1 bg-white/15 rounded-full relative overflow-hidden mx-0.5">
-              <div
-                className="w-2 h-full rounded-full transition-all duration-300"
-                style={{
-                  background: info.statusColor,
-                  marginLeft: `${Math.max(0, Math.min(75, 42 + info.shiftRatio * 100))}%`,
-                }}
-              />
+        !hideBadge && (
+          <div className="absolute bottom-1 left-1 right-1 flex items-center justify-between gap-1 px-1.5 py-0.5 rounded bg-[#0A0A0A]/85 backdrop-blur-sm border border-[#007BA7]/35">
+            <div className="flex items-center gap-0.5 flex-1">
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: info.flColor }} />
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: info.rlColor }} />
+              <div className="flex-1 h-1 bg-white/15 rounded-full relative overflow-hidden mx-0.5">
+                <div
+                  className="w-2 h-full rounded-full transition-all duration-300"
+                  style={{
+                    background: info.statusColor,
+                    marginLeft: `${Math.max(0, Math.min(75, 42 + info.shiftRatio * 100))}%`,
+                  }}
+                />
+              </div>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: info.frColor }} />
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: info.rrColor }} />
             </div>
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: info.frColor }} />
-            <span className="w-1.5 h-1.5 rounded-full" style={{ background: info.rrColor }} />
-          </div>
-          {!hideBadge && (
             <span className="text-[8px] font-mono font-bold" style={{ color: info.statusColor }}>
               {info.imbalancePct > 8 ? `${info.heavySide === 'left' ? '←' : '→'}${info.imbalancePct.toFixed(0)}%` : 'OK'}
             </span>
-          )}
-        </div>
-      ) : (
+          </div>
+        )
+      ) : !hideBadge ? (
         /* Full Open-Cargo X-Ray Cutaway HUD on the lorry photo */
         <div className="absolute top-2.5 right-2.5 z-10 pointer-events-none flex flex-col items-end gap-1.5">
           <div className="rounded-xl bg-[#0A0A0A]/85 backdrop-blur-md border border-[#007BA7]/45 px-2.5 py-1.5 shadow-lg">
@@ -159,7 +159,7 @@ export default function LorryImbalancePhoto({
             </div>
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

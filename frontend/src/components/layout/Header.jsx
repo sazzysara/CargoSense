@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 export default function Header({ title, subtitle }) {
   const { user } = useAuthStore();
   const { mode, set: setTheme } = useThemeStore();
+  const isLight = mode === 'light';
   const { alerts, tick, vehicles, selectedVehicleId, selectVehicle, backendConnected } = useSimStore();
   const [time, setTime] = useState(new Date());
   const navigate = useNavigate();
@@ -19,14 +20,28 @@ export default function Header({ title, subtitle }) {
   }, []);
 
   return (
-    <header className="h-15 border-b border-[var(--border)] bg-[var(--card)] backdrop-blur-xl flex items-center px-5 gap-3.5 shrink-0 z-30">
-      <div className="flex-1 min-w-0">
-        <h1 className="text-base font-bold text-[var(--foreground)] truncate tracking-tight">{title}</h1>
-        {subtitle && <p className="text-[11px] text-[var(--muted-foreground)] truncate">{subtitle}</p>}
+    <header
+      className={`h-16 border-b border-[var(--border)] flex items-center px-6 gap-4 shrink-0 z-30 ${
+        isLight ? 'bg-white' : 'bg-[var(--card)] backdrop-blur-xl'
+      }`}
+    >
+      <div className="flex-1 min-w-0 space-y-0.5">
+        <h1 className="text-[18px] font-bold text-[var(--foreground)] truncate tracking-[-0.02em] leading-snug">
+          {title}
+        </h1>
+        {subtitle && (
+          <p className="text-[12px] text-[var(--muted-foreground)] truncate leading-relaxed">
+            {subtitle}
+          </p>
+        )}
       </div>
 
       {vsArr.length > 0 && (
-        <div className="hidden xl:flex items-center gap-2 bg-[var(--muted)] border border-[var(--border)] rounded-xl px-2.5 py-1.5">
+        <div
+          className={`hidden xl:flex items-center gap-2 border border-[var(--border)] rounded-xl px-3 py-1.5 ${
+            isLight ? 'bg-white shadow-2xs' : 'bg-[var(--muted)]'
+          }`}
+        >
           <Truck size={13} className="text-[var(--primary)] shrink-0" />
           <select
             value={selectedVehicleId}
@@ -47,7 +62,11 @@ export default function Header({ title, subtitle }) {
         </div>
       )}
 
-      <div className="hidden md:flex items-center gap-2 bg-[var(--muted)] border border-[var(--border)] rounded-xl px-3 py-1.5 text-[12px] text-[var(--muted-foreground)] w-44">
+      <div
+        className={`hidden md:flex items-center gap-2.5 border border-[var(--border)] rounded-xl px-3.5 py-1.5 text-[12px] text-[var(--muted-foreground)] w-48 ${
+          isLight ? 'bg-white shadow-2xs' : 'bg-[var(--muted)]'
+        }`}
+      >
         <Search size={13} />
         <span>Quick search...</span>
       </div>
@@ -128,7 +147,11 @@ export default function Header({ title, subtitle }) {
         <button
           onClick={() => navigate('/settings')}
           title={`${user.name} (${user.role.replace('_', ' ')})`}
-          className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#007BA7] to-[#FF2D92] flex items-center justify-center text-[12px] font-bold text-white cursor-pointer shadow-sm hover:opacity-90 transition-opacity"
+          className={`w-8 h-8 rounded-xl flex items-center justify-center text-[12px] font-bold text-white cursor-pointer shadow-sm hover:opacity-90 transition-opacity ${
+            isLight
+              ? 'bg-gradient-to-br from-[#2EB8AC] to-[#4F46E5]'
+              : 'bg-gradient-to-br from-[#007BA7] to-[#FF2D92]'
+          }`}
         >
           {user.avatar}
         </button>

@@ -12,6 +12,7 @@ export default function DeviceConfigModal({ isOpen, onClose }) {
     mode: deviceConfig.mode,
     deviceHost: deviceConfig.deviceHost,
     devicePort: String(deviceConfig.devicePort),
+    devicePath: deviceConfig.devicePath || '/data',
     deviceProtocol: deviceConfig.deviceProtocol,
     backendUrl: deviceConfig.backendUrl,
     backendWsUrl: deviceConfig.backendWsUrl,
@@ -25,15 +26,36 @@ export default function DeviceConfigModal({ isOpen, onClose }) {
 
   const handleSave = (e) => {
     e.preventDefault();
-    updateDeviceConfig({
+    const nextConfig = {
       mode: form.mode,
       deviceHost: form.deviceHost.trim() || '10.195.254.89',
       devicePort: Number(form.devicePort) || 80,
+      devicePath: form.devicePath.trim().startsWith('/')
+        ? form.devicePath.trim()
+        : `/${form.devicePath.trim() || 'data'}`,
       deviceProtocol: form.deviceProtocol,
       backendUrl: form.backendUrl.trim() || 'http://localhost:5000',
       backendWsUrl: form.backendWsUrl.trim() || 'ws://localhost:5000/ws',
-      pollingIntervalMs: Math.max(500, Number(form.pollingIntervalMs) || 2000),
-    });
+      pollingIntervalMs: Math.max(500, Number(form.pollingIntervalMs) || 1000),
+    };
+    updateDeviceConfig(nextConfig);
+
+    if (form.mode === 'backend') {
+      fetch(`${nextConfig.backendUrl.replace(/\/$/, '')}/api/config/device`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          deviceHost: nextConfig.deviceHost,
+          devicePort: nextConfig.devicePort,
+          devicePath: nextConfig.devicePath,
+          deviceProtocol: nextConfig.deviceProtocol,
+          pollingIntervalMs: nextConfig.pollingIntervalMs,
+          mockMode: false,
+        }),
+      }).catch(() => {
+        // Backend config update best-effort
+      });
+    }
 
     const parseLimit = (val) => {
       if (val === '' || val === null) return null;
@@ -121,8 +143,8 @@ export default function DeviceConfigModal({ isOpen, onClose }) {
             </div>
           )}
 
-          {/* Device IP / Port / Protocol */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {/* Device IP / Port / Path */}
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
             <div className="sm:col-span-2">
               <label className="block text-[11px] text-[var(--text-secondary)] mb-1">
                 ESP32 IP / Host
@@ -147,6 +169,20 @@ export default function DeviceConfigModal({ isOpen, onClose }) {
                 onChange={(e) =>
                   setForm({ ...form, devicePort: e.target.value })
                 }
+                className="w-full px-2.5 py-1.5 rounded bg-black border border-[var(--border-subtle)] text-[var(--text-primary)] hud-mono"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-[var(--text-secondary)] mb-1">
+                Path
+              </label>
+              <input
+                type="text"
+                value={form.devicePath}
+                onChange={(e) =>
+                  setForm({ ...form, devicePath: e.target.value })
+                }
+                placeholder="/data"
                 className="w-full px-2.5 py-1.5 rounded bg-black border border-[var(--border-subtle)] text-[var(--text-primary)] hud-mono"
               />
             </div>

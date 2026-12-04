@@ -114,6 +114,8 @@ export const apiClient = {
 
   getLatestSensors: () => request('/sensors/latest'),
 
+  getEsp32Data: () => request('/esp32/data'),
+
   getDeviceConfig: () => request('/config/device'),
 
   updateDeviceConfig: (payload) =>

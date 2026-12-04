@@ -1,18 +1,21 @@
 /**
  * Module 07: Sensor Data Adapter & Validator
  *
- * Normalizes heterogeneous JSON payloads from ESP32/HTTP/WebSocket devices
- * or the Digital Twin backend into a canonical structure including
- * all 4 corner load cells (FL, FR, RL, RR).
- * Missing or invalid fields remain `null` so the UI displays `N/A`.
+ * Normalizes heterogeneous JSON payloads from ESP32 (`http://10.195.254.89/data`)
+ * or the Digital Twin backend into a canonical structure.
+ * Maps ESP32 `cells` array strictly by `cell.id`:
+ *   id: 1 -> Front-Left
+ *   id: 2 -> Front-Right
+ *   id: 3 -> Back-Left
+ *   id: 4 -> Back-Right
  */
 
 const FIELD_ALIASES = {
   frontLeft: ['frontLeft', 'front_left', 'fl', 'FL', 'frontLeftWeight', 'front_left_weight', 'front_left_kg', 'loadCell1', 'lc1', 'cell1', 'sensor1', 'ch1'],
   frontRight: ['frontRight', 'front_right', 'fr', 'FR', 'frontRightWeight', 'front_right_weight', 'front_right_kg', 'loadCell2', 'lc2', 'cell2', 'sensor2', 'ch2'],
-  rearLeft: ['rearLeft', 'rear_left', 'rl', 'RL', 'rearLeftWeight', 'rear_left_weight', 'rear_left_kg', 'loadCell3', 'lc3', 'cell3', 'sensor3', 'ch3'],
-  rearRight: ['rearRight', 'rear_right', 'rr', 'RR', 'rearRightWeight', 'rear_right_weight', 'rear_right_kg', 'loadCell4', 'lc4', 'cell4', 'sensor4', 'ch4'],
-  totalWeight: ['totalWeight', 'total_weight', 'grossWeight', 'gross_weight', 'weight'],
+  rearLeft: ['rearLeft', 'rear_left', 'backLeft', 'back_left', 'rl', 'bl', 'RL', 'rearLeftWeight', 'rear_left_weight', 'rear_left_kg', 'loadCell3', 'lc3', 'cell3', 'sensor3', 'ch3'],
+  rearRight: ['rearRight', 'rear_right', 'backRight', 'back_right', 'rr', 'br', 'RR', 'rearRightWeight', 'rear_right_weight', 'rear_right_kg', 'loadCell4', 'lc4', 'cell4', 'sensor4', 'ch4'],
+  totalWeight: ['total_kg', 'totalWeight', 'total_weight', 'grossWeight', 'gross_weight', 'weight'],
   frontAxleWeight: ['frontAxleWeight', 'front_axle_weight', 'frontAxle', 'frontLoad', 'front_load'],
   rearAxleWeight: ['rearAxleWeight', 'rear_axle_weight', 'rearAxle', 'rearLoad', 'rear_load'],
   batteryVoltage: ['batteryVoltage', 'battery_voltage', 'voltage', 'vbat', 'battery'],
@@ -20,10 +23,11 @@ const FIELD_ALIASES = {
 
 const STATUS_ALIASES = {
   gpsStatus: ['gpsStatus', 'gps_status', 'gps'],
-  controllerStatus: ['controllerStatus', 'controller_status', 'esp32Status', 'deviceStatus', 'status'],
+  controllerStatus: ['controllerStatus', 'controller_status', 'esp32Status', 'deviceStatus'],
 };
 
 function pickFirst(obj, keys) {
+  if (!obj || typeof obj !== 'object') return null;
   for (const key of keys) {
     if (obj[key] !== undefined && obj[key] !== null) {
       return obj[key];
@@ -34,11 +38,11 @@ function pickFirst(obj, keys) {
 
 function toValidNonNegativeNumber(value) {
   if (typeof value === 'number' && Number.isFinite(value)) {
-    return Math.max(0, value);
+    return Math.max(0, Math.round(value * 1000) / 1000);
   }
   if (typeof value === 'string' && value.trim() !== '') {
     const parsed = Number(value);
-    if (Number.isFinite(parsed)) return Math.max(0, parsed);
+    if (Number.isFinite(parsed)) return Math.max(0, Math.round(parsed * 1000) / 1000);
   }
   return null;
 }
@@ -51,6 +55,25 @@ function toValidStatusString(value) {
     return value ? 'connected' : 'offline';
   }
   return null;
+}
+
+function mapEsp32CellsById(cellsArray) {
+  if (!Array.isArray(cellsArray)) return null;
+  const byId = {};
+  for (const cell of cellsArray) {
+    if (!cell || typeof cell !== 'object') continue;
+    const numericId = Number(cell.id);
+    if ([1, 2, 3, 4].includes(numericId)) {
+      const kg = toValidNonNegativeNumber(cell.kg ?? cell.weight ?? cell.value);
+      byId[numericId] = {
+        id: numericId,
+        ok: typeof cell.ok === 'boolean' ? cell.ok : kg !== null,
+        kg: kg ?? 0,
+        stable: Boolean(cell.stable),
+      };
+    }
+  }
+  return Object.keys(byId).length > 0 ? byId : null;
 }
 
 function pickCornerFromArray(loadCells, id) {
@@ -69,6 +92,8 @@ export function normalizeTelemetryPayload(payload) {
       ? payload.data
       : payload;
 
+  const esp32CellsById = mapEsp32CellsById(root.cells);
+
   const nested =
     (root.weights && typeof root.weights === 'object' && root.weights) ||
     (root.sensors && typeof root.sensors === 'object' && root.sensors) ||
@@ -82,40 +107,46 @@ export function normalizeTelemetryPayload(payload) {
       : null;
 
   const frontLeft =
+    (esp32CellsById?.[1] ? esp32CellsById[1].kg : null) ??
     toValidNonNegativeNumber(pickFirst(root, FIELD_ALIASES.frontLeft)) ??
     toValidNonNegativeNumber(pickFirst(nested || {}, FIELD_ALIASES.frontLeft)) ??
     pickCornerFromArray(cellsArr, 'fl');
   const frontRight =
+    (esp32CellsById?.[2] ? esp32CellsById[2].kg : null) ??
     toValidNonNegativeNumber(pickFirst(root, FIELD_ALIASES.frontRight)) ??
     toValidNonNegativeNumber(pickFirst(nested || {}, FIELD_ALIASES.frontRight)) ??
     pickCornerFromArray(cellsArr, 'fr');
   const rearLeft =
+    (esp32CellsById?.[3] ? esp32CellsById[3].kg : null) ??
     toValidNonNegativeNumber(pickFirst(root, FIELD_ALIASES.rearLeft)) ??
     toValidNonNegativeNumber(pickFirst(nested || {}, FIELD_ALIASES.rearLeft)) ??
     pickCornerFromArray(cellsArr, 'rl');
   const rearRight =
+    (esp32CellsById?.[4] ? esp32CellsById[4].kg : null) ??
     toValidNonNegativeNumber(pickFirst(root, FIELD_ALIASES.rearRight)) ??
     toValidNonNegativeNumber(pickFirst(nested || {}, FIELD_ALIASES.rearRight)) ??
     pickCornerFromArray(cellsArr, 'rr');
 
   let frontAxleWeight = toValidNonNegativeNumber(pickFirst(root, FIELD_ALIASES.frontAxleWeight));
-  if (frontAxleWeight === null && frontLeft !== null && frontRight !== null) {
-    frontAxleWeight = Number((frontLeft + frontRight).toFixed(2));
+  if (frontAxleWeight === null && (frontLeft !== null || frontRight !== null)) {
+    frontAxleWeight = Number(((frontLeft ?? 0) + (frontRight ?? 0)).toFixed(3));
   }
 
   let rearAxleWeight = toValidNonNegativeNumber(pickFirst(root, FIELD_ALIASES.rearAxleWeight));
-  if (rearAxleWeight === null && rearLeft !== null && rearRight !== null) {
-    rearAxleWeight = Number((rearLeft + rearRight).toFixed(2));
+  if (rearAxleWeight === null && (rearLeft !== null || rearRight !== null)) {
+    rearAxleWeight = Number(((rearLeft ?? 0) + (rearRight ?? 0)).toFixed(3));
   }
 
   let totalWeight = toValidNonNegativeNumber(pickFirst(root, FIELD_ALIASES.totalWeight));
-  if (totalWeight === null && frontAxleWeight !== null && rearAxleWeight !== null) {
-    totalWeight = Number((frontAxleWeight + rearAxleWeight).toFixed(2));
+  if (totalWeight === null && (frontAxleWeight !== null || rearAxleWeight !== null)) {
+    totalWeight = Number(((frontAxleWeight ?? 0) + (rearAxleWeight ?? 0)).toFixed(3));
   }
 
   const batteryVoltage = toValidNonNegativeNumber(pickFirst(root, FIELD_ALIASES.batteryVoltage));
   const gpsStatus = toValidStatusString(pickFirst(root, STATUS_ALIASES.gpsStatus));
-  const controllerStatus = toValidStatusString(pickFirst(root, STATUS_ALIASES.controllerStatus));
+  const controllerStatus =
+    toValidStatusString(pickFirst(root, STATUS_ALIASES.controllerStatus)) ??
+    (root.status === 'ok' ? 'online' : toValidStatusString(root.status));
 
   const rawTs = root.timestamp ?? root.ts ?? root.time;
   const parsedDate = rawTs ? new Date(rawTs) : new Date();
@@ -123,11 +154,28 @@ export function normalizeTelemetryPayload(payload) {
     ? new Date().toISOString()
     : parsedDate.toISOString();
 
+  const cellStatus =
+    root.cellStatus ||
+    (esp32CellsById
+      ? {
+          1: esp32CellsById[1] ?? { id: 1, ok: false, kg: frontLeft ?? 0, stable: false },
+          2: esp32CellsById[2] ?? { id: 2, ok: false, kg: frontRight ?? 0, stable: false },
+          3: esp32CellsById[3] ?? { id: 3, ok: false, kg: rearLeft ?? 0, stable: false },
+          4: esp32CellsById[4] ?? { id: 4, ok: false, kg: rearRight ?? 0, stable: false },
+        }
+      : null);
+
   return {
+    status: root.status || 'ok',
+    device: root.device || 'esp32-loadcell',
+    unit: root.unit || 'kg',
+    cells: esp32CellsById ? [1, 2, 3, 4].map((id) => cellStatus[id]) : root.cells,
+    cellStatus,
     frontLeft,
     frontRight,
     rearLeft,
     rearRight,
+    total_kg: totalWeight,
     totalWeight,
     frontAxleWeight,
     rearAxleWeight,

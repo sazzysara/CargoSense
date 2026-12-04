@@ -5,11 +5,11 @@ import {
 } from './sensorAdapter';
 
 /**
- * Module 07 & 08: Real-Time Telemetry Synchronization Client
+ * Real-Time Telemetry Synchronization Client
  * Supports:
- *  - 'mock': Local simulated sensor stream
- *  - 'backend': Express HTTP + native WebSocket gateway
- *  - 'direct': Direct LAN device HTTP polling or WebSocket
+ *  - 'backend': Express HTTP (/api/esp32/data + /api/sensors/history) + WebSocket (/ws)
+ *  - 'direct': Direct browser HTTP GET polling to `http://<deviceHost>:<devicePort><devicePath>`
+ *  - 'mock': Explicit simulated test stream (never used as fallback for failed live requests)
  */
 class TelemetryClient {
   constructor() {
@@ -18,11 +18,13 @@ class TelemetryClient {
     this.ws = null;
     this.mockStep = 0;
     this.reconnectAttempts = 0;
+    this.isFetching = false;
     this.disposed = false;
   }
 
   stop() {
     this.disposed = true;
+    this.isFetching = false;
     this.clearTimers();
     if (this.ws) {
       try {
@@ -57,13 +59,14 @@ class TelemetryClient {
         status: 'mock',
         error: null,
         dataSource: 'mock',
+        isStale: false,
       });
       const emitMock = () => {
         const frame = generateSimulatedSample(this.mockStep++);
         useTwinStore.getState().applyTelemetry(frame, 'mock');
       };
       emitMock();
-      this.pollTimer = setInterval(emitMock, config.pollingIntervalMs || 2000);
+      this.pollTimer = setInterval(emitMock, config.pollingIntervalMs || 1000);
       return;
     }
 
@@ -76,10 +79,11 @@ class TelemetryClient {
       if (config.deviceProtocol === 'ws') {
         this.connectWebSocket(`ws://${config.deviceHost}:${config.devicePort}`);
       } else {
-        this.startHttpPolling(
-          `http://${config.deviceHost}:${config.devicePort}/sensors`,
-          config.pollingIntervalMs
-        );
+        const portSuffix =
+          Number(config.devicePort) === 80 || !config.devicePort ? '' : `:${config.devicePort}`;
+        const path = config.devicePath || '/data';
+        const url = `http://${config.deviceHost}${portSuffix}${path.startsWith('/') ? path : `/${path}`}`;
+        this.startHttpPolling(url, config.pollingIntervalMs || 1000);
       }
     }
   }
@@ -89,14 +93,19 @@ class TelemetryClient {
     store.setConnectionState({
       status: 'connecting',
       error: null,
-      dataSource: 'none',
     });
 
-    // Fetch historical records if backend is online
+    const apiBase = config.backendUrl || '';
+
+    // Immediately fetch current ESP32 reading and history on dashboard load
     try {
-      const historyRes = await fetch(`${config.backendUrl}/api/sensors/history?limit=30`);
-      if (historyRes.ok) {
-        const json = await historyRes.json();
+      const [latestRes, historyRes] = await Promise.allSettled([
+        fetch(`${apiBase}/api/esp32/data`),
+        fetch(`${apiBase}/api/sensors/history?limit=30`),
+      ]);
+
+      if (historyRes.status === 'fulfilled' && historyRes.value.ok) {
+        const json = await historyRes.value.json();
         if (Array.isArray(json.records) && json.records.length > 0) {
           const chartPoints = json.records.map((r) => ({
             timeLabel: r.timestamp
@@ -113,8 +122,40 @@ class TelemetryClient {
           useTwinStore.getState().setHistory(chartPoints);
         }
       }
+
+      if (latestRes.status === 'fulfilled') {
+        const payload = await latestRes.value.json().catch(() => null);
+        if (latestRes.value.ok && payload?.data) {
+          const normalized = normalizeTelemetryPayload(payload.data);
+          useTwinStore.getState().applyTelemetry(normalized, 'live');
+          useTwinStore.getState().setConnectionState({
+            status: 'connected',
+            error: null,
+            dataSource: 'live',
+            isStale: false,
+            lastUpdated: payload.lastUpdated || normalized.timestamp,
+          });
+        } else if (payload?.data) {
+          // Preserve last valid reading as stale without replacing with 0
+          const normalized = normalizeTelemetryPayload(payload.data);
+          useTwinStore.getState().applyTelemetry(normalized, 'live');
+          useTwinStore.getState().setConnectionState({
+            status: 'disconnected',
+            error: payload.error || 'ESP32 unreachable',
+            dataSource: 'live',
+            isStale: true,
+            lastUpdated: payload.lastUpdated || normalized.timestamp,
+          });
+        } else if (payload?.error) {
+          useTwinStore.getState().setConnectionState({
+            status: 'disconnected',
+            error: payload.error,
+            isStale: Boolean(useTwinStore.getState().lastUpdated),
+          });
+        }
+      }
     } catch {
-      // Backend might be offline; WebSocket handler will surface error & retry
+      // Backend WebSocket handler will retry
     }
 
     this.connectWebSocket(config.backendWsUrl);
@@ -123,11 +164,6 @@ class TelemetryClient {
   connectWebSocket(wsUrl) {
     if (this.disposed) return;
 
-    useTwinStore.getState().setConnectionState({
-      status: 'connecting',
-      error: null,
-    });
-
     try {
       const ws = new WebSocket(wsUrl);
       this.ws = ws;
@@ -135,32 +171,51 @@ class TelemetryClient {
       ws.onopen = () => {
         if (this.disposed) return;
         this.reconnectAttempts = 0;
-        useTwinStore.getState().setConnectionState({
-          status: 'connected',
-          error: null,
-        });
       };
 
       ws.onmessage = (event) => {
         if (this.disposed) return;
         try {
           const parsed = JSON.parse(event.data);
-          // Backend envelopes include { type: 'telemetry', source: 'live'|'mock', payload }
+
+          if (parsed && parsed.type === 'esp32_status') {
+            const hasSaved = Boolean(useTwinStore.getState().lastUpdated);
+            useTwinStore.getState().setConnectionState({
+              status: parsed.connected ? 'connected' : 'disconnected',
+              error: parsed.error || null,
+              isStale: !parsed.connected && (parsed.stale || hasSaved),
+              lastUpdated: parsed.lastUpdated || useTwinStore.getState().lastUpdated,
+            });
+            return;
+          }
+
           if (parsed && parsed.type === 'telemetry' && parsed.payload) {
             const normalized = normalizeTelemetryPayload(parsed.payload);
-            useTwinStore
-              .getState()
-              .applyTelemetry(normalized, parsed.source === 'mock' ? 'mock' : 'live');
-          } else if (parsed && parsed.type === 'status') {
-            // heartbeat / status frame
+            const src = parsed.source === 'mock' ? 'mock' : 'live';
+            useTwinStore.getState().applyTelemetry(normalized, src);
+            useTwinStore.getState().setConnectionState({
+              status: src === 'mock' ? 'mock' : parsed.connection?.connected === false ? 'disconnected' : 'connected',
+              error: parsed.connection?.error || null,
+              dataSource: src,
+              isStale: Boolean(parsed.connection?.stale),
+              lastUpdated: normalized.timestamp,
+            });
           } else {
             const normalized = normalizeTelemetryPayload(parsed);
             useTwinStore.getState().applyTelemetry(normalized, 'live');
+            useTwinStore.getState().setConnectionState({
+              status: 'connected',
+              error: null,
+              dataSource: 'live',
+              isStale: false,
+              lastUpdated: normalized.timestamp,
+            });
           }
         } catch (err) {
           useTwinStore.getState().setConnectionState({
-            status: 'error',
+            status: 'disconnected',
             error: `Invalid sensor payload: ${err.message}`,
+            isStale: Boolean(useTwinStore.getState().lastUpdated),
           });
         }
       };
@@ -168,8 +223,9 @@ class TelemetryClient {
       ws.onerror = () => {
         if (this.disposed) return;
         useTwinStore.getState().setConnectionState({
-          status: 'error',
+          status: 'disconnected',
           error: `WebSocket error connecting to ${wsUrl}`,
+          isStale: Boolean(useTwinStore.getState().lastUpdated),
         });
       };
 
@@ -179,7 +235,8 @@ class TelemetryClient {
         this.reconnectAttempts += 1;
         useTwinStore.getState().setConnectionState({
           status: 'disconnected',
-          error: `Connection closed. Retrying in ${(delayMs / 1000).toFixed(1)}s...`,
+          error: `Gateway disconnected. Retrying in ${(delayMs / 1000).toFixed(1)}s...`,
+          isStale: Boolean(useTwinStore.getState().lastUpdated),
         });
         this.reconnectTimer = setTimeout(() => {
           this.connectWebSocket(wsUrl);
@@ -187,38 +244,50 @@ class TelemetryClient {
       };
     } catch (err) {
       useTwinStore.getState().setConnectionState({
-        status: 'error',
+        status: 'disconnected',
         error: err.message,
+        isStale: Boolean(useTwinStore.getState().lastUpdated),
       });
     }
   }
 
-  startHttpPolling(url, intervalMs = 2000) {
+  startHttpPolling(url, intervalMs = 1000) {
     const poll = async () => {
-      if (this.disposed) return;
+      if (this.disposed || this.isFetching) return;
+      this.isFetching = true;
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), Math.min(intervalMs, 4000));
+      const timeoutId = setTimeout(() => controller.abort(), 900);
 
       try {
-        const res = await fetch(url, { signal: controller.signal });
+        const res = await fetch(url, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+        });
         if (!res.ok) {
           throw new Error(`HTTP ${res.status} ${res.statusText}`);
         }
         const json = await res.json();
         const normalized = normalizeTelemetryPayload(json);
+        useTwinStore.getState().applyTelemetry(normalized, 'live');
         useTwinStore.getState().setConnectionState({
           status: 'connected',
           error: null,
           dataSource: 'live',
+          isStale: false,
+          lastUpdated: normalized.timestamp,
         });
-        useTwinStore.getState().applyTelemetry(normalized, 'live');
       } catch (err) {
+        // Keep last valid readings intact, mark DISCONNECTED + STALE
+        const hasSaved = Boolean(useTwinStore.getState().lastUpdated);
         useTwinStore.getState().setConnectionState({
-          status: 'error',
-          error: `HTTP poll failed (${url}): ${err.message}`,
+          status: 'disconnected',
+          error: `ESP32 poll failed (${url}): ${err.name === 'AbortError' ? 'Timeout' : err.message}`,
+          isStale: hasSaved,
         });
       } finally {
         clearTimeout(timeoutId);
+        this.isFetching = false;
       }
     };
 

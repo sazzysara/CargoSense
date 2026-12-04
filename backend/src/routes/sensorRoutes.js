@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getDeviceConfig,
+  getEsp32LiveProxy,
   getTwinHealth,
   getLatestSensorData,
   getSensorHistory,
@@ -15,6 +16,7 @@ router.get('/twin/health', getTwinHealth);
 router.get('/config/device', getDeviceConfig);
 router.put('/config/device', updateDeviceConfig);
 
+router.get('/esp32/data', getEsp32LiveProxy);
 router.get('/sensors/latest', getLatestSensorData);
 router.get('/sensors/history', getSensorHistory);
 router.post('/sensors/ingest', ingestSensorData);

@@ -23,25 +23,32 @@ import { getVehicleMedia, SCENE_MEDIA } from '../data/fleetMedia';
 import LorryImbalancePhoto, { computeLoadImbalance } from '../components/LorryImbalancePhoto';
 import { formatTime } from '../utils/formatters';
 
-function StatCard({ title, value, sub, icon: Icon, color, trend }) {
+function StatCard({ title, value, sub, icon: Icon, color, trend, isLight }) {
+  const displayColor = isLight ? '#4F46E5' : color;
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       className="cs-card relative overflow-hidden hover:border-[var(--border-strong)]"
     >
-      <div
-        className="absolute inset-0 opacity-10 pointer-events-none"
-        style={{ background: `radial-gradient(circle at top right, ${color}, transparent 68%)` }}
-      />
-      <div className="flex items-start justify-between mb-3 relative z-10">
-        <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${color}22` }}>
-          <Icon size={19} style={{ color }} />
-        </div>
+      {!isLight && (
+        <div
+          className="absolute inset-0 opacity-10 pointer-events-none"
+          style={{ background: `radial-gradient(circle at top right, ${color}, transparent 68%)` }}
+        />
+      )}
+      <div className="flex items-start justify-between mb-3.5 relative z-10">
+        {isLight ? (
+          <div className="text-[13px] font-medium text-[var(--muted-foreground)] tracking-[0.005em]">{title}</div>
+        ) : (
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `${color}22` }}>
+            <Icon size={19} style={{ color }} />
+          </div>
+        )}
         {trend !== undefined && (
           <div
             className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono ${
-              trend >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'
+              trend >= 0 ? 'bg-emerald-500/12 text-emerald-600' : 'bg-rose-500/12 text-rose-500'
             }`}
           >
             {trend >= 0 ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
@@ -49,10 +56,20 @@ function StatCard({ title, value, sub, icon: Icon, color, trend }) {
           </div>
         )}
       </div>
-      <div className="text-2xl font-bold text-[var(--foreground)] font-mono relative z-10">{value}</div>
-      <div className="text-[12px] font-medium text-[var(--muted-foreground)] mt-0.5 relative z-10">{title}</div>
+      <div
+        className="text-[28px] font-bold font-mono relative z-10 leading-tight tracking-tight"
+        style={isLight ? { color: displayColor } : undefined}
+      >
+        {value}
+      </div>
+      {!isLight && (
+        <div className="text-[12px] font-medium text-[var(--muted-foreground)] mt-1 relative z-10">{title}</div>
+      )}
       {sub && (
-        <div className="text-[11px] font-medium mt-1 relative z-10" style={{ color }}>
+        <div
+          className="text-[11.5px] font-medium mt-2 relative z-10 leading-relaxed"
+          style={{ color: isLight ? 'var(--muted-foreground)' : color }}
+        >
           {sub}
         </div>
       )}
@@ -101,6 +118,7 @@ export default function Dashboard() {
 
   const flagship = vehicles[selectedVehicleId] || vsArr[0];
   const heroImage = mode === 'dark' ? SCENE_MEDIA.bgDark : SCENE_MEDIA.bgLight;
+  const isLight = mode === 'light';
   const activeTrips = trips && trips.length > 0 ? trips : DEFAULT_TRIPS;
 
   const VISUAL_MODULES = [
@@ -145,17 +163,18 @@ export default function Dashboard() {
         subtitle={new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
       />
 
-      <div className="flex-1 overflow-y-auto p-5 space-y-5">
+      <div className="flex-1 overflow-y-auto p-6 space-y-6">
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative rounded-2xl overflow-hidden border border-[var(--border)] shadow-xl min-h-[215px] flex items-end"
+          className="relative rounded-2xl overflow-hidden border border-[var(--border)] shadow-sm min-h-[215px] flex items-end"
         >
           <LorryImbalancePhoto
             src={heroImage}
             alt="CargoSense Commercial Lorry Highway Operations"
             loadCells={flagship?.loadCells}
             roll={flagship?.imu.roll || 0}
+            hideBadge
             className="absolute inset-0 w-full h-full"
           />
           <div
@@ -174,11 +193,6 @@ export default function Dashboard() {
                 LIVE CORRIDOR TELEMETRY · {online} OF {vsArr.length} LORRIES ON ROAD
               </div>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Real-Time Lorry Fleet Command</h2>
-              <p className="text-xs sm:text-sm text-slate-200/90 mt-1.5">
-                {flagship
-                  ? `Active focus: ${flagship.vehicle.plateNumber} (${flagship.vehicle.model}) cruising at ${flagship.vehicle.speed} km/h on ${flagship.vehicle.route || 'Depot Stand'}.`
-                  : 'Initializing live fleet telemetry...'}
-              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
@@ -193,7 +207,11 @@ export default function Dashboard() {
               </div>
               <button
                 onClick={() => navigate('/fleet')}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#007BA7] to-[#FF2D92] text-white text-xs font-bold shadow-lg shadow-[#FF2D92]/25 hover:opacity-95 transition-opacity cursor-pointer"
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-sm hover:opacity-95 transition-opacity cursor-pointer ${
+                  isLight
+                    ? 'bg-[#4F46E5]'
+                    : 'bg-gradient-to-r from-[#007BA7] to-[#FF2D92] shadow-lg shadow-[#FF2D92]/25'
+                }`}
               >
                 <Navigation size={14} /> Inspect Live Lorry <ArrowUpRight size={14} />
               </button>
@@ -201,10 +219,11 @@ export default function Dashboard() {
           </div>
         </motion.div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard title="Lorries Online" value={`${online}/${vsArr.length}`} icon={Truck} color="#007BA7" trend={12} sub="Active highway corridors" />
-          <StatCard title="Critical Alerts" value={critAlerts} icon={AlertTriangle} color="#FF2D92" trend={-8} sub={critAlerts > 0 ? `${critAlerts} require review` : 'All systems nominal'} />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+          <StatCard isLight={isLight} title="Lorries Online" value={`${online}/${vsArr.length}`} icon={Truck} color="#007BA7" trend={12} sub="Active highway corridors" />
+          <StatCard isLight={isLight} title="Critical Alerts" value={critAlerts} icon={AlertTriangle} color="#FF2D92" trend={-8} sub={critAlerts > 0 ? `${critAlerts} require review` : 'All systems nominal'} />
           <StatCard
+            isLight={isLight}
             title="Avg Fleet Risk"
             value={`${avgRisk}%`}
             icon={Shield}
@@ -212,7 +231,7 @@ export default function Dashboard() {
             trend={-5}
             sub={avgRisk > 70 ? 'Critical threshold' : avgRisk > 40 ? 'Moderate watch' : 'Healthy stability'}
           />
-          <StatCard title="Total Active Cargo" value={`${(totalLoad / 1000).toFixed(1)}t`} icon={Package} color="#007BA7" trend={3} sub="Load cells calibrated" />
+          <StatCard isLight={isLight} title="Total Active Cargo" value={`${(totalLoad / 1000).toFixed(1)}t`} icon={Package} color="#007BA7" trend={3} sub="Load cells calibrated" />
         </div>
 
         <div>
@@ -251,6 +270,7 @@ export default function Dashboard() {
                       alt={`${vs.vehicle.model} ${vs.vehicle.plateNumber}`}
                       loadCells={vs.loadCells}
                       roll={vs.imu.roll}
+                      hideBadge
                       className="w-full h-full"
                       imgClassName="group-hover:scale-105"
                     />
@@ -263,7 +283,11 @@ export default function Dashboard() {
                         }`}
                       />
                       <span className="text-[10px] font-mono text-white uppercase">
-                        {vs.esp32Synced ? 'ESP32 LIVE' : vs.vehicle.status}
+                        {vs.esp32Synced
+                          ? vs.esp32Status?.stale || !vs.esp32Status?.connected
+                            ? 'ESP32 STALE'
+                            : 'ESP32 LIVE'
+                          : vs.vehicle.status}
                       </span>
                     </div>
 
@@ -352,10 +376,10 @@ export default function Dashboard() {
               </div>
               <div className="flex items-center gap-4 text-[11px] text-[var(--foreground)]">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF2D92]" />Risk %
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ background: isLight ? '#2EB8AC' : '#FF2D92' }} />Risk %
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#007BA7]" />Load %
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ background: isLight ? '#4F46E5' : '#007BA7' }} />Load %
                 </span>
               </div>
             </div>
@@ -363,12 +387,12 @@ export default function Dashboard() {
               <AreaChart data={FAKE_CHART}>
                 <defs>
                   <linearGradient id="riskGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#FF2D92" stopOpacity={0.38} />
-                    <stop offset="95%" stopColor="#FF2D92" stopOpacity={0} />
+                    <stop offset="5%" stopColor={isLight ? '#2EB8AC' : '#FF2D92'} stopOpacity={0.32} />
+                    <stop offset="95%" stopColor={isLight ? '#2EB8AC' : '#FF2D92'} stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="loadGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#007BA7" stopOpacity={0.42} />
-                    <stop offset="95%" stopColor="#007BA7" stopOpacity={0} />
+                    <stop offset="5%" stopColor={isLight ? '#4F46E5' : '#007BA7'} stopOpacity={0.34} />
+                    <stop offset="95%" stopColor={isLight ? '#4F46E5' : '#007BA7'} stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="h" tick={{ fontSize: 10, fill: 'var(--chart-tick)' }} interval={3} />
@@ -382,8 +406,8 @@ export default function Dashboard() {
                     color: 'var(--foreground)',
                   }}
                 />
-                <Area type="monotone" dataKey="risk" stroke="#FF2D92" fill="url(#riskGrad)" strokeWidth={2.2} dot={false} />
-                <Area type="monotone" dataKey="load" stroke="#007BA7" fill="url(#loadGrad)" strokeWidth={2.2} dot={false} />
+                <Area type="monotone" dataKey="risk" stroke={isLight ? '#2EB8AC' : '#FF2D92'} fill="url(#riskGrad)" strokeWidth={2.2} dot={false} />
+                <Area type="monotone" dataKey="load" stroke={isLight ? '#4F46E5' : '#007BA7'} fill="url(#loadGrad)" strokeWidth={2.2} dot={false} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

@@ -11,6 +11,8 @@ export function getTwinHealth(_req, res) {
     service: 'cargosense-digital-twin',
     storageMode: sensorStore.storageMode,
     mockMode: runtimeDeviceConfig.mockMode,
+    connected: devicePoller.connected,
+    lastUpdated: devicePoller.lastUpdated,
     lastPollerError: devicePoller.lastError,
     timestamp: new Date().toISOString(),
   });
@@ -19,7 +21,9 @@ export function getTwinHealth(_req, res) {
 export function getDeviceConfig(_req, res) {
   res.json({
     config: runtimeDeviceConfig,
-    note: 'Default IP/port values are configurable placeholders.',
+    connected: devicePoller.connected,
+    lastUpdated: devicePoller.lastUpdated,
+    lastPollerError: devicePoller.lastError,
   });
 }
 
@@ -68,32 +72,69 @@ export function getLatestSensorData(_req, res) {
   const latest = sensorStore.getLatest();
   if (!latest) {
     return res.status(404).json({
-      error: 'No sensor readings available yet.',
+      connected: devicePoller.connected,
+      stale: false,
+      lastUpdated: devicePoller.lastUpdated,
+      error: devicePoller.lastError || 'No ESP32 sensor readings received yet.',
+      config: runtimeDeviceConfig,
     });
   }
   return res.json({
     data: latest,
+    connected: devicePoller.connected,
+    stale: !devicePoller.connected && latest.source === 'live',
+    lastUpdated: devicePoller.lastUpdated || latest.timestamp,
     lastPollerError: devicePoller.lastError,
     config: runtimeDeviceConfig,
   });
 }
 
-export async function pollEsp32Now(_req, res) {
+export async function getEsp32LiveProxy(_req, res) {
   try {
     const record = await devicePoller.fetchEsp32Once();
+    devicePoller.connected = true;
     devicePoller.lastError = null;
+    devicePoller.lastUpdated = record.timestamp;
     await sensorStore.saveReading(record);
     broadcastTelemetry(record);
-    fleetService.applyLiveEsp32(record);
-    return res.json({ ok: true, data: record });
+    fleetService.applyLiveEsp32(record, {
+      connected: true,
+      stale: false,
+      lastUpdated: record.timestamp,
+      error: null,
+    });
+    return res.json({
+      ok: true,
+      connected: true,
+      stale: false,
+      lastUpdated: record.timestamp,
+      data: record,
+    });
   } catch (err) {
-    devicePoller.lastError = `ESP32 poll failed (${err.message})`;
+    devicePoller.connected = false;
+    devicePoller.lastError = `ESP32 unreachable (${err.message})`;
+    const latest = sensorStore.getLatest();
+    const stale = Boolean(latest && latest.source === 'live');
+    fleetService.updateEsp32Status({
+      connected: false,
+      stale,
+      lastUpdated: devicePoller.lastUpdated || latest?.timestamp || null,
+      error: devicePoller.lastError,
+    });
     return res.status(502).json({
       ok: false,
+      connected: false,
+      stale,
+      lastUpdated: devicePoller.lastUpdated || latest?.timestamp || null,
       error: devicePoller.lastError,
-      endpoint: `http://${runtimeDeviceConfig.deviceHost}:${runtimeDeviceConfig.devicePort}${runtimeDeviceConfig.devicePath}`,
+      data: stale ? latest : null,
+      endpoint: devicePoller.getEndpointUrl(),
     });
   }
+}
+
+export async function pollEsp32Now(req, res) {
+  return getEsp32LiveProxy(req, res);
 }
 
 export async function getSensorHistory(req, res, next) {
@@ -113,9 +154,17 @@ export async function ingestSensorData(req, res, next) {
   try {
     const normalized = validateAndNormalizeTelemetry(req.body);
     const record = { ...normalized, source: 'live' };
+    devicePoller.connected = true;
+    devicePoller.lastError = null;
+    devicePoller.lastUpdated = record.timestamp;
     await sensorStore.saveReading(record);
     broadcastTelemetry(record);
-    fleetService.applyLiveEsp32(record);
+    fleetService.applyLiveEsp32(record, {
+      connected: true,
+      stale: false,
+      lastUpdated: record.timestamp,
+      error: null,
+    });
     res.status(201).json({ accepted: true, data: record });
   } catch (err) {
     next(err);

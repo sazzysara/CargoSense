@@ -12,7 +12,7 @@ import { useTwinStore } from '../../../store/useTwinStore';
 
 const STATUS_BADGE = {
   connected: {
-    label: 'LIVE CONNECTED',
+    label: 'CONNECTED',
     classes: 'border-emerald-400/50 bg-emerald-500/15 text-emerald-300',
     icon: Wifi,
   },
@@ -27,7 +27,7 @@ const STATUS_BADGE = {
     icon: Activity,
   },
   error: {
-    label: 'LINK ERROR',
+    label: 'DISCONNECTED',
     classes: 'border-rose-400/50 bg-rose-500/15 text-rose-300',
     icon: AlertTriangle,
   },
@@ -43,6 +43,8 @@ export default function TopNav({ onOpenConfigModal }) {
   const deviceConfig = useTwinStore((s) => s.deviceConfig);
   const telemetry = useTwinStore((s) => s.telemetry);
   const dataSource = useTwinStore((s) => s.dataSource);
+  const isStale = useTwinStore((s) => s.isStale);
+  const lastUpdated = useTwinStore((s) => s.lastUpdated);
 
   const badge = STATUS_BADGE[connectionStatus] ?? STATUS_BADGE.disconnected;
   const StatusIcon = badge.icon;
@@ -85,7 +87,7 @@ export default function TopNav({ onOpenConfigModal }) {
           <span>
             {deviceConfig.mode === 'mock'
               ? 'MOCK STREAM'
-              : `${deviceConfig.deviceProtocol.toUpperCase()}://${deviceConfig.deviceHost}:${deviceConfig.devicePort}`}
+              : `${deviceConfig.deviceProtocol.toUpperCase()}://${deviceConfig.deviceHost}:${deviceConfig.devicePort}${deviceConfig.devicePath || '/data'}`}
           </span>
         </div>
 
@@ -96,11 +98,17 @@ export default function TopNav({ onOpenConfigModal }) {
           <span>{badge.label}</span>
         </div>
 
+        {isStale && (
+          <span className="px-2 py-0.5 rounded border border-amber-400/50 bg-amber-500/15 text-amber-300 text-[10px] font-bold tracking-wider uppercase hud-mono">
+            STALE DATA
+          </span>
+        )}
+
         <div className="hidden sm:flex flex-col items-end text-[10px] text-[var(--text-muted)] hud-mono leading-tight">
           <span>SRC: {dataSource.toUpperCase()}</span>
           <span>
-            {telemetry.timestamp
-              ? new Date(telemetry.timestamp).toLocaleTimeString()
+            {lastUpdated || telemetry.timestamp
+              ? new Date(lastUpdated || telemetry.timestamp).toLocaleTimeString()
               : 'NO FRAME'}
           </span>
         </div>

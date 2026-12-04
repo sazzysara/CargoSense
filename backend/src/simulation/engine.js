@@ -264,19 +264,30 @@ export function generateWeather(tick) {
   };
 }
 
-export function buildLoadCellsFromWeights(weights, maxW = 12000) {
-  const labels = ['Front Left', 'Front Right', 'Rear Left', 'Rear Right'];
+export function buildLoadCellsFromWeights(weights, maxW = 12000, cellMeta = []) {
+  const labels = ['Front Left', 'Front Right', 'Back Left', 'Back Right'];
   const ids = ['fl', 'fr', 'rl', 'rr'];
   return ids.map((id, i) => {
-    const w = Math.max(0, Number(weights[i]) || 0);
+    const rawW = Number(weights[i]);
+    const w = Number.isFinite(rawW) ? Math.max(0, Math.round(rawW * 1000) / 1000) : 0;
     const pct = Math.min(100, (w / maxW) * 100);
+    const meta = cellMeta[i];
     return {
       id,
+      sensorId: i + 1,
       label: labels[i],
-      weight: Math.round(w),
+      weight: w,
       maxWeight: maxW,
       percentage: Math.round(pct * 10) / 10,
-      status: pct > 90 ? 'critical' : pct > 75 ? 'warning' : 'safe',
+      status:
+        meta && meta.ok === false
+          ? 'critical'
+          : pct > 90
+            ? 'critical'
+            : pct > 75
+              ? 'warning'
+              : 'safe',
+      ...(meta ? { ok: meta.ok, stable: meta.stable } : {}),
     };
   });
 }

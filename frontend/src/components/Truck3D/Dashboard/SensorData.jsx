@@ -34,6 +34,8 @@ export default function SensorData() {
   const dataSource = useTwinStore((s) => s.dataSource);
   const connectionStatus = useTwinStore((s) => s.connectionStatus);
   const connectionError = useTwinStore((s) => s.connectionError);
+  const isStale = useTwinStore((s) => s.isStale);
+  const lastUpdated = useTwinStore((s) => s.lastUpdated);
 
   const batteryAvailable = typeof telemetry.batteryVoltage === 'number';
   const frontAvailable = typeof telemetry.frontAxleWeight === 'number';
@@ -50,7 +52,9 @@ export default function SensorData() {
           {dataSource === 'mock'
             ? 'SIMULATED'
             : dataSource === 'live'
-              ? 'LIVE'
+              ? isStale
+                ? 'ESP32 (STALE)'
+                : 'ESP32 LIVE'
               : 'AWAITING DATA'}
         </span>
       </div>
@@ -132,11 +136,14 @@ export default function SensorData() {
 
         {/* Timestamp & Link Footer */}
         <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] hud-mono pt-1 border-t border-[var(--border-subtle)]">
-          <span>LINK: {connectionStatus.toUpperCase()}</span>
           <span>
-            TS:{' '}
-            {telemetry.timestamp
-              ? new Date(telemetry.timestamp).toLocaleTimeString()
+            LINK: {connectionStatus === 'connected' ? 'CONNECTED' : 'DISCONNECTED'}
+            {isStale ? ' (STALE)' : ''}
+          </span>
+          <span>
+            UPDATED:{' '}
+            {lastUpdated || telemetry.timestamp
+              ? new Date(lastUpdated || telemetry.timestamp).toLocaleTimeString()
               : 'N/A'}
           </span>
         </div>
